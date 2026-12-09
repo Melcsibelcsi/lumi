@@ -11,7 +11,7 @@ Mesés tabletes játék kisgyerekeknek két tengeri utazásról: egy bálnacsal�
 
 ## 🐳 Lumi, a bálna
 
-Lumi apró bálnaként születik az Otthon-öbölben. Felnő, bejárja az óceánt, barátokat szerez, segít a bajba jutottaknak, és minden találkozásból tanul valamit az életről, a szeretetről és a bátorságról. Idős korában hazatér a családjához, és megszületik a kisbálnája. Innen a játékos már az ő kalandjait folytatja: öt varázskincs nyomába ered a tengerben.
+Lumi egy bálna, aki az Otthon-öbölben születik. A történet során felnő, bejárja az óceánt, barátokat szerez, segít a bajba jutottaknak, és minden találkozásból tanul valamit az életről, a szeretetről és a bátorságról. Felnőtt korában hazatér az öbölbe és megszületik a kisbálnája. Innen a játékos már az ő kalandjait folytatja: öt varázskincs nyomába ered a tengerben.
 
 ## 🐢 Toti, a teknős
 
@@ -20,7 +20,7 @@ Lumi apró bálnaként születik az Otthon-öbölben. Felnő, bejárja az óceá
   <img src="docs/screenshot-turtle-azores.jpg" width="49%" alt="Toti az Azori-szigeteknél, Ámbráscet Apóval">
 </p>
 
-Toti, a kis álcserepes teknős egy holdfényes éjszakán kel ki Florida homokos partján, és a tenger felé mászik. A valódi teknősök útját járja végig: a Golf-áramlat kék folyója elviszi a Szargasszó-tenger aranyló hínárerdejébe, átvészel egy vihart a nyílt óceánon, eljut a vulkanikus Azori-szigetekig, majd a hazavezető áramlattal a Karib-tengeren át visszatér arra a partra, ahol kikelt. Ott ő maga ás fészket, és a kicsinyével kezdődik újra a nagy kör.
+Toti, a kis álcserepes teknős egy holdfényes éjszakán kel ki Florida homokos partján a tojásból, és első célja, hogy elérje a tengert. A valódi teknősök útját járja végig: a Golf-áramlat kék folyója elviszi a Sargasso-tenger aranyló hínárerdejébe, átvészel egy vihart a nyílt óceánon, eljut a vulkanikus Azori-szigetekig, majd a hazavezető áramlattal a Karib-tengeren át visszatér arra a partra, ahol kikelt. Ott ő maga ás fészket, és a kicsinyével kezdődik újra a nagy kör.
 
 - **Kilenc állomás a valódi útvonal mentén:** floridai homokpart, floridai partvidék, Golf-áramlat, Szargasszó-tenger, nyílt óceán viharral, Azori-szigetek, hazavezető áramlat, Karib-tenger, hazai part.
 - **Új barátok:** szellemrák, barna pelikán, repülőhal, portugál gálya, aranymakréla, szargasszóbékahal, üvegangolna (aki a Dunáig úszik!), kérges teknős, holdhal, kékcápa, ámbráscet, ördögrája, szélvitorlás, papagájhal, lamantin és cserepesteknős.
