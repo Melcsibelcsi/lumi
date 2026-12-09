@@ -1,4 +1,4 @@
-# 🐳 Lumi és 🐢 Toti: Tengeri mesék
+# 🐳 🐢 Lumi és Toti: Tengeri mesék
 
 Mesés tabletes játék kisgyerekeknek két tengeri utazásról: egy bálnacsalád kalandjairól és egy kis teknős nagy útjáról a Golf-áramlattal. A kezdőképernyőn választhatsz, kivel indulsz.
 
