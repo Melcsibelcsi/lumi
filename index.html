@@ -111,6 +111,7 @@ button,select{font-family:inherit;border:0;cursor:pointer;color:inherit;touch-ac
   <div id="topbtns">
     <button class="rb" id="bBook" aria-label="Book">📖</button>
     <button class="rb" id="bSet" aria-label="Settings">⚙️</button>
+    <button class="rb" id="bExit" aria-label="Exit">🚪</button>
   </div>
   <div id="skills">
     <button class="skill hidden" id="sDash" aria-label="Dash">💨<span></span></button>
@@ -151,6 +152,7 @@ button,select{font-family:inherit;border:0;cursor:pointer;color:inherit;touch-ac
 
 <div id="names" class="overlay dim hidden"><div class="panel"><h2 id="namesTtl"></h2><div class="grid"></div></div></div>
 
+<div id="quit" class="overlay dim hidden"><div class="panel" style="text-align:center;padding-bottom:18px"><h2 id="quitQ"></h2><p id="quitP" style="font-size:19px;font-weight:600;margin:6px 24px 14px"></p><div><button class="pill main" id="quitYes"></button><button class="pill" id="quitNo"></button></div></div></div>
 <div id="fade"></div>
 
 <script>
@@ -173,9 +175,9 @@ function shade(c,f){return f>0?mixc(c,[255,255,255],f):mixc(c,[0,0,0],-f);}
 const L=(hu,en)=>({hu,en});
 
 /* ================= prefs ================= */
-let lang='hu',muted=false,ttsOn=true,voicePref='';
-try{const p=JSON.parse(localStorage.getItem('lumi-prefs')||'{}');if(p.lang)lang=p.lang;if(p.muted)muted=true;if(p.tts===false)ttsOn=false;if(p.voice)voicePref=p.voice;}catch(e){}
-function savePrefs(){try{localStorage.setItem('lumi-prefs',JSON.stringify({lang,muted,tts:ttsOn,voice:voicePref}));}catch(e){}}
+let lang='hu',muted=false,ttsOn=false,voicePref='';
+try{const p=JSON.parse(localStorage.getItem('lumi-prefs')||'{}');if(p.lang)lang=p.lang;if(p.muted)muted=true;ttsOn=p.tts2===true;if(p.voice)voicePref=p.voice;}catch(e){}
+function savePrefs(){try{localStorage.setItem('lumi-prefs',JSON.stringify({lang,muted,tts2:ttsOn,voice:voicePref}));}catch(e){}}
 
 /* ================= world ================= */
 const FLOOR=2200,XMIN=-12600,XMAX=16600;
@@ -216,7 +218,7 @@ function nm(who){
  if(who==='fanni'&&gen===2)return lang==='hu'?'Fanni, a fókamama':'Fanny the seal mama';
  return (NAMES[who]||NAMES.narr)[lang];
 }
-const UI={next:L('Tovább ▶','Next ▶'),tap:L('Érintsd meg a folytatáshoz','Tap to continue'),book:L('A család könyve','The Family Book'),wisTab:L('Bölcsességek','Wisdom'),treTab:L('Kincsek','Treasures'),empty:L('Még üres. Ússz, és ismerkedj új barátokkal!','Still empty. Swim around and make new friends!'),close:L('Bezár','Close'),newg:L('Új játék','New game'),cont:L('Folytatás','Continue'),title:L('Lumi, a bálna','Lumi the Whale'),sub:L('Egy bálnacsalád kalandjai a nagy kék tengerben','A whale family’s adventures in the big blue sea'),singHere:L('Itt van valahol! Énekelj! 🎵','It’s somewhere here! Sing! 🎵'),pickUp:L('Úszd oda, és vedd fel!','Swim over and pick it up!'),newWis:L('Új bölcsesség a könyvben 📖','New wisdom in the book 📖'),air:L('Fogy a levegő! Ússz fel a felszínre! ⬆','Running out of air! Swim up to the surface! ⬆'),settings:L('Beállítások','Settings'),snd:L('Zene és hangok','Music and sounds'),tts:L('Felolvasás','Read aloud'),voice:L('Mesélő hangja','Narrator voice'),langL:L('Nyelv','Language'),on:L('Be','On'),off:L('Ki','Off'),voiceNote:L('Tipp: a tablet beállításaiban (Szövegfelolvasás) letölthetsz szebb magyar hangot is.','Tip: in the tablet settings (Text-to-speech) you can download a nicer voice.'),noVoice:L('Nincs elérhető hang ezen az eszközön','No voices available on this device'),auto:L('Automatikus (a legszebb)','Automatic (the nicest)'),namesQ:L('Megszületett Lumi és Mira kisbálnája! Hogy hívják?','Lumi and Mira’s baby whale is born! What is its name?'),adv:L('kaland','adventures'),wisW:L('bölcsesség','wisdom'),edge:L('Itt túl erős az áramlat, fordulj vissza!','The current is too strong here, turn back!'),spout:L('Pfff! Friss levegő!','Pfff! Fresh air!'),gotoG:L('Ússz el ide: ','Swim to: '),meetG:L('Valaki vár rád! Kövesd a nyilat.','Someone is waiting for you! Follow the arrow.'),surfG:L('Ússz fel hozzá a felszínre! ⬆','Swim up to the surface to meet them! ⬆'),breatheG:L('Ússz fel a felszínre levegőért! ⬆','Swim up to the surface for air! ⬆'),findG:L('Keresd meg! Kövesd a nyilat, és énekelj 🎵','Find it! Follow the arrow and sing 🎵'),talkG:L('Vidd vissza! Kövesd a nyilat.','Bring it back! Follow the arrow.'),pickupG:L('Keresd meg a kicsit, és vezesd haza!','Find the little one and lead it home!'),homeG:L('Most vezesd haza! Kövesd a nyilat.','Now lead it home! Follow the arrow.'),follows:L('Követ téged! 💛','It’s following you! 💛'),eatG:L('Egyél fénylő planktont!','Eat glowing plankton!'),raceG:L('Ússz át a karikákon sorban!','Swim through the rings in order!'),collectG:L('Gyűjtsd össze mindet!','Collect them all!'),songG:L('Énekelj a zenélő kagylóknál! 🎵','Sing at the singing shells! 🎵'),fetchG:L('Úszd oda, és nyisd ki!','Swim over and open it!'),magic:L('Varázskincs!','Magic treasure!')};
+const UI={next:L('Tovább ▶','Next ▶'),tap:L('Érintsd meg a folytatáshoz','Tap to continue'),book:L('A család könyve','The Family Book'),wisTab:L('Bölcsességek','Wisdom'),treTab:L('Kincsek','Treasures'),empty:L('Még üres. Ússz, és ismerkedj új barátokkal!','Still empty. Swim around and make new friends!'),close:L('Bezár','Close'),newg:L('Új játék','New game'),cont:L('Folytatás','Continue'),title:L('Lumi, a bálna','Lumi the Whale'),sub:L('Egy bálnacsalád kalandjai a nagy kék tengerben','A whale family’s adventures in the big blue sea'),singHere:L('Itt van valahol! Énekelj! 🎵','It’s somewhere here! Sing! 🎵'),pickUp:L('Úszd oda, és vedd fel!','Swim over and pick it up!'),newWis:L('Új bölcsesség a könyvben 📖','New wisdom in the book 📖'),air:L('Fogy a levegő! Ússz fel a felszínre! ⬆','Running out of air! Swim up to the surface! ⬆'),settings:L('Beállítások','Settings'),snd:L('Zene és hangok','Music and sounds'),tts:L('Felolvasás','Read aloud'),voice:L('Mesélő hangja','Narrator voice'),langL:L('Nyelv','Language'),on:L('Be','On'),off:L('Ki','Off'),voiceNote:L('Tipp: a tablet beállításaiban (Szövegfelolvasás) letölthetsz szebb magyar hangot is.','Tip: in the tablet settings (Text-to-speech) you can download a nicer voice.'),noVoice:L('Nincs elérhető hang ezen az eszközön','No voices available on this device'),auto:L('Automatikus (a legszebb)','Automatic (the nicest)'),namesQ:L('Megszületett Lumi és Mira kisbálnája! Hogy hívják?','Lumi and Mira’s baby whale is born! What is its name?'),adv:L('kaland','adventures'),wisW:L('bölcsesség','wisdom'),edge:L('Itt túl erős az áramlat, fordulj vissza!','The current is too strong here, turn back!'),spout:L('Pfff! Friss levegő!','Pfff! Fresh air!'),gotoG:L('Ússz el ide: ','Swim to: '),meetG:L('Valaki vár rád! Kövesd a nyilat.','Someone is waiting for you! Follow the arrow.'),surfG:L('Ússz fel hozzá a felszínre! ⬆','Swim up to the surface to meet them! ⬆'),breatheG:L('Ússz fel a felszínre levegőért! ⬆','Swim up to the surface for air! ⬆'),findG:L('Keresd meg! Kövesd a nyilat, és énekelj 🎵','Find it! Follow the arrow and sing 🎵'),talkG:L('Vidd vissza! Kövesd a nyilat.','Bring it back! Follow the arrow.'),pickupG:L('Keresd meg a kicsit, és vezesd haza!','Find the little one and lead it home!'),homeG:L('Most vezesd haza! Kövesd a nyilat.','Now lead it home! Follow the arrow.'),follows:L('Követ téged! 💛','It’s following you! 💛'),eatG:L('Egyél fénylő planktont!','Eat glowing plankton!'),raceG:L('Ússz át a karikákon sorban!','Swim through the rings in order!'),collectG:L('Gyűjtsd össze mindet!','Collect them all!'),songG:L('Énekelj a zenélő kagylóknál! 🎵','Sing at the singing shells! 🎵'),fetchG:L('Úszd oda, és nyisd ki!','Swim over and open it!'),magic:L('Varázskincs!','Magic treasure!'),quitQ:L('Befejezed a játékot?','Stop playing?'),quitP:L('Semmi nem vész el: legközelebb a Folytatás gombbal ott folytathatod, ahol abbahagytad.','Nothing is lost: next time, press Continue to pick up right where you left off.'),quitYes:L('Igen, befejezem','Yes, stop'),quitNo:L('Még játszom','Keep playing'),bye:L('Elmentve. Szia, legközelebb!','Saved. See you next time!')};
 const TRE={shell:{e:'🐚',n:L('Kagyló','Shell')},star:{e:'⭐',n:L('Tengeri csillag','Starfish')},pearl:{e:'⚪',n:L('Gyöngy','Pearl')},coin:{e:'🪙',n:L('Aranypénz','Gold coin')},gem:{e:'💎',n:L('Drágakő','Gem')},crystal:{e:'❄️',n:L('Jégkristály','Ice crystal')}};
 const MAGIC={goldshell:{e:'🐚',n:L('Aranykagyló','Golden Shell')},crown:{e:'👑',n:L('Kalózkorona','Pirate Crown')},songshell:{e:'🎶',n:L('Énekkagyló','Singing Shell')},iceheart:{e:'💙',n:L('Jégszív','Ice Heart')},heart:{e:'❤️',n:L('A család','The Family')}};
 const ITEMP={pearl:'gyöngyöm',key:'kulcsom',shell:'kedvenc kagylóm',gem:'drágakövem',star:'csillagom',crystal:'kristályom'},ACC={coin:'aranypénzt',gem:'drágakövet',shell:'kagylót',crystal:'jégkristályt',pearl:'gyöngyöt'};
@@ -231,7 +233,7 @@ const CHAT={
  octopus:[L('Nyolc karom van, és mind ölelni akar!','I have eight arms, and they all want a hug!')],
  dani:[L('Egy kis ugrás? Hopp! Próbáld ki te is a felszínen!','A little jump? Hop! Try it yourself at the surface!')],
  ricsi:[L('Ahoj! A legjobb kincs egy jó barát!','Ahoy! The best treasure is a good friend!')],
- eel:[L('Már nem vagyok sötét. Csillogok!','I’m not dark anymore. I sparkle!')],
+ eel:[L('Már nem vagyok árnyék. Csillogok!','I’m not dark anymore. I sparkle!')],
  csaba:[L('Szia! Ma még senkit sem ijesztettem meg. Ügyes vagyok, ugye?','Hi! I haven’t scared anyone today. Good, right?')],
  marina:[L('A városunk minden este dalol. Hallod?','Our city sings every evening. Can you hear it?')],
  tini:[L('Bú! Hihi, csak vicceltem.','Boo! Hee hee, just kidding.')],
@@ -334,15 +336,15 @@ const S=[
   ['ricsi',L('Mind megvan! Köszönöm, matrózok!','All of them! Thank you, sailors!')],
   ['ricsi',L('Tudjátok, mit? Az igazi kincs nem az arany. Hanem a barát, aki segít megtalálni.','You know what? The real treasure isn’t gold. It’s the friend who helps you find it.')]],
   lesson:L('Az igazi kincs nem az arany, hanem a barát, aki segít megtalálni.','The real treasure isn’t gold, it’s the friend who helps you find it.')},
- {k:'meet',npc:'eel',trig:430,goal:L('Valami sötét lapul a roncsok között… Kövesd a nyilat!','Something dark is lurking among the wrecks… Follow the arrow!'),lines:[
-  ['mira',L('Nézd, Lumi! Ott egy sötét árnyék. A kis halak félnek tőle.','Look, Lumi! There’s a dark shadow. The little fish are scared of it.')],
+ {k:'meet',npc:'eel',trig:430,goal:L('Egy furcsa árnyék lapul a roncsok között… Kövesd a nyilat!','Something dark is lurking among the wrecks… Follow the arrow!'),lines:[
+  ['mira',L('Nézd, Lumi! Ott egy nagy árnyék. A kis halak félnek tőle.','Look, Lumi! There’s a dark shadow. The little fish are scared of it.')],
   ['hero',L('Nem fogok verekedni vele. Énekelni fogok neki!','I won’t fight it. I’ll sing to it!')]]},
  {k:'calm',npc:'eel',n:3,goal:L('Énekelj az Árnyéknak! 🎵 Vigyázz, néha feléd lendül!','Sing to the Shadow! 🎵 Careful, it sometimes rushes at you!')},
  {k:'say',lines:[
   ['eel',L('Ó… senki sem énekelt még nekem. Csak féltem, és nagyon magányos voltam.','Oh… no one has ever sung to me. I was only scared, and very lonely.')],
-  ['eel',L('Nézd, már nem vagyok sötét! Köszönöm, hogy nem bántottál.','Look, I’m not dark anymore! Thank you for not hurting me.')],
+  ['eel',L('Nézd, már nem vagyok árnyék, ragyogok! Köszönöm, hogy nem bántottál.','Look, I’m not dark anymore! Thank you for not hurting me.')],
   ['hero',L('A kedvesség erősebb, mint a félelem.','Kindness is stronger than fear.')]],
-  lessonWho:'eel',lesson:L('A kedvesség erősebb a sötétségnél.','Kindness is stronger than darkness.')},
+  lessonWho:'eel',lesson:L('A kedvesség erősebb a félelemnél.','Kindness is stronger than fear.')},
  {k:'meet',npc:'csaba',lines:[
   ['mira',L('Nézd! Az a cápa kergeti a kishalakat!','Look! That shark is chasing the little fish!')],
   ['csaba',L('Hé! Ez az én vizem! Tűnés innen, apróságok!','Hey! This is my water! Scram, little ones!')],
@@ -529,7 +531,7 @@ const VOICED={hu:[],en:[]};
 const VSET={hu:new Set(VOICED.hu),en:new Set(VOICED.en)};
 let vAudio=null;
 function stopVoice(){if(vAudio){try{vAudio.pause();}catch(e){}vAudio=null;}}
-function playVoice(l){stopVoice();if(!ttsOn||!l||!l.vid||!VSET[lang].has(l.vid))return false;try{speechSynthesis.cancel();}catch(e){}try{vAudio=new Audio('voice/'+lang+'/'+l.vid+'.mp3');vAudio.volume=1;vAudio.play().catch(()=>{});}catch(e){return false;}return true;}
+function playVoice(l){stopVoice();if(muted||!l||!l.vid||!VSET[lang].has(l.vid))return false;try{speechSynthesis.cancel();}catch(e){}try{vAudio=new Audio('voice/'+lang+'/'+l.vid+'.mp3');vAudio.volume=1;vAudio.play().catch(()=>{});}catch(e){return false;}return true;}
 
 /* ================= characters ================= */
 const FIXED_FLOES={A:{x:-5900,w:380,h:20,d:80},B:{x:-6800,w:440,h:24,d:100},C:{x:-9600,w:400,h:22,d:90},D:{x:-11700,w:480,h:26,d:110}};
@@ -573,7 +575,8 @@ const cam={x:0,y:800,zoom:1.6};
 let npcs={},q={},FQ=null,fqi=0,party=0;
 let pl=[],fishS=[],bub=[],parts=[],rings=[],notes=[],amb=[],shake=0,nextBlow=2,curReg=2,regShown=-1;
 let cardOpen=false,bookOpen=false,setOpen=false,namesOpen=false,stepBusy=false,edgeToast=0;
-function paused(){return !!(dlg.lines||cardOpen||bookOpen||setOpen||namesOpen);}
+let quitOpen=false;
+function paused(){return !!(dlg.lines||cardOpen||bookOpen||setOpen||namesOpen||quitOpen);}
 function cur(){return FQ?FQ[fqi]:S[stepIdx];}
 
 /* ================= canvas ================= */
@@ -1093,7 +1096,7 @@ function drawPortrait(g,who,size){
   default:g.fillStyle='#ffd27a';g.beginPath();for(let i=0;i<10;i++){const r=i%2?17:38,a=-Math.PI/2+i*Math.PI/5;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();eye(g,-8,2,3.5);eye(g,8,2,3.5);
  }
 }
-function startDialog(lines,done){dlg.lines=lines;dlg.i=0;dlg.done=done;showLine();$('#dialog').classList.add('show');}
+function startDialog(lines,done){if(mode!=='play')return;dlg.lines=lines;dlg.i=0;dlg.done=done;showLine();$('#dialog').classList.add('show');}
 function showLine(){const[who,l]=dlg.lines[dlg.i];$('#dname').textContent=nm(who);$('#dline').textContent=tx(l);$('#dnext').textContent=UI.next[lang];drawPortrait(PG,who,160);dlg.shown=performance.now();if(!playVoice(l))speak(tx(l),who);tone(880,0.25,'sine',0.03);}
 function nextLine(){if(!dlg.lines||performance.now()-dlg.shown<350)return;dlg.i++;if(dlg.i>=dlg.lines.length){$('#dialog').classList.remove('show');const d=dlg.done;dlg.lines=null;dlg.done=null;stopVoice();try{speechSynthesis.cancel();}catch(e){}if(d)d();}else showLine();}
 $('#dialog').addEventListener('pointerdown',e=>e.stopPropagation());
@@ -1141,7 +1144,7 @@ function showCard(key,done){
  const tap=el.querySelector('.tap');tap.textContent=UI.tap[lang];tap.style.opacity=0;cardOpen=true;el.classList.add('show');chime();
  setTimeout(()=>{if(!playVoice(d.voice))speak(tx(d.ttl)+'. '+tx(d.sub),'narr');},500);
  const opened=performance.now();
- const close=()=>{if(!cardOpen||performance.now()-opened<1300)return;cardOpen=false;el.classList.remove('show');el.removeEventListener('click',close);clearTimeout(auto);done();};
+ const close=()=>{if(!cardOpen||mode!=='play'||performance.now()-opened<1300)return;cardOpen=false;el.classList.remove('show');el.removeEventListener('click',close);clearTimeout(auto);done();};
  setTimeout(()=>tap.style.opacity=1,1400);el.addEventListener('click',close);const auto=setTimeout(close,9000);
 }
 function next(){
@@ -1655,7 +1658,7 @@ $('#tTts').addEventListener('click',()=>{ttsOn=!ttsOn;if(!ttsOn)try{speechSynthe
 $('#voiceSel').addEventListener('change',e=>{voicePref=e.target.value;savePrefs();speak(lang==='hu'?'Szia! Én leszek a mesélő.':'Hello! I will be your storyteller.','narr');});
 $('#vTest').addEventListener('click',()=>speak(lang==='hu'?'Egyszer volt, hol nem volt, a nagy kék tengerben élt egy kis bálna.':'Once upon a time, in the big blue sea, there lived a little whale.','narr'));
 document.querySelectorAll('#langPick button,#setIn [data-l]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;savePrefs();refreshTexts();}));
-document.querySelectorAll('#hud button,#title button,#book button,#settings button,#names button').forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
+document.querySelectorAll('#hud button,#title button,#book button,#settings button,#names button,#quit button').forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
 function openNames(){
  namesOpen=true;const box=$('#names'),grid=box.querySelector('.grid');$('#namesTtl').textContent=UI.namesQ[lang];grid.innerHTML='';speak(UI.namesQ[lang],'narr');
  ['Bubu','Csillag','Kópé','Pötyi','Buborék','Morzsa'].forEach(nmv=>{const b=document.createElement('button');b.className='pill';b.style.minWidth='0';b.textContent=nmv;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>chooseName(nmv));grid.appendChild(b);});
@@ -1670,6 +1673,22 @@ function chooseName(n){
  setTimeout(next,1500);
 }
 
+function openQuit(){quitOpen=true;$('#quitQ').textContent=UI.quitQ[lang];$('#quitP').textContent=UI.quitP[lang];$('#quitYes').textContent=UI.quitYes[lang];$('#quitNo').textContent=UI.quitNo[lang];$('#quit').classList.remove('hidden');}
+function exitToTitle(){
+ quitOpen=false;$('#quit').classList.add('hidden');save();
+ stopVoice();try{speechSynthesis.cancel();}catch(e){}
+ $('#dialog').classList.remove('show');dlg.lines=null;dlg.done=null;
+ cardOpen=false;$('#card').classList.remove('show');bookOpen=false;$('#book').classList.add('hidden');setOpen=false;$('#settings').classList.add('hidden');namesOpen=false;$('#names').classList.add('hidden');
+ party=0;ptr.down=false;mode='title';$('#hud').classList.add('hidden');
+ const t=$('#title');t.classList.remove('hidden');t.style.opacity=1;$('#tCont').classList.remove('hidden');$('#tCont').classList.add('main');$('#tNew').classList.remove('main');
+ if(AC)musicBus.gain.setTargetAtTime(0.15,AC.currentTime,1);
+ try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}catch(e){}
+ toast(UI.bye[lang],2500);
+}
+$('#bExit').addEventListener('click',openQuit);
+$('#quitNo').addEventListener('click',()=>{quitOpen=false;$('#quit').classList.add('hidden');});
+$('#quitYes').addEventListener('click',exitToTitle);
+
 /* ================= save / start ================= */
 const SAVE='lumi-save-v2';
 function save(){try{localStorage.setItem(SAVE,JSON.stringify({step:stepIdx,gen,heroName,stage,chFood,skills,lessons,treasures,magic,got:[...got],flags,freeCount,free:!!FQ||(S[stepIdx]&&S[stepIdx].k==='free'),x:Math.round(wh.x),y:Math.round(Math.max(100,wh.y))}));}catch(e){}}
@@ -1677,7 +1696,7 @@ function loadSave(){try{return JSON.parse(localStorage.getItem(SAVE));}catch(e){
 function resetWorld(){pl=[];parts=[];rings=[];notes=[];amb=[];fishS=[];bub=[];q={};FQ=null;party=0;wh.vx=wh.vy=0;wh.air=1;}
 function beginPlay(){
  initAudio();try{const d=document.documentElement;if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});}catch(e){}
- mode='play';$('#title').style.opacity=0;setTimeout(()=>$('#title').classList.add('hidden'),800);$('#hud').classList.remove('hidden');hudCache='';regShown=curReg;
+ mode='play';if(AC)musicBus.gain.setTargetAtTime(0.45,AC.currentTime,1);$('#title').style.opacity=0;setTimeout(()=>$('#title').classList.add('hidden'),800);$('#hud').classList.remove('hidden');hudCache='';regShown=curReg;
 }
 function newGame(){
  resetWorld();stepIdx=0;gen=1;heroName='Lumi';stage=0;chFood=0;freeCount=0;skills={song:false,dash:false,wisdom:false};lessons=[];treasures={};magic={};got=new Set();flags={};
