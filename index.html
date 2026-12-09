@@ -599,11 +599,11 @@ const C=$('#c'),X=C.getContext('2d');
 let W=0,H=0,DPR=1;
 const overlayCv=document.createElement('canvas');
 function resize(){
- W=innerWidth;H=innerHeight;DPR=Math.min(1.5,window.devicePixelRatio||1,Math.sqrt(2600000/(W*H)));
+ W=innerWidth;H=innerHeight;DPR=Math.min(2,window.devicePixelRatio||1,Math.sqrt(2600000/(W*H)));
  C.width=Math.round(W*DPR);C.height=Math.round(H*DPR);C.style.width=W+'px';C.style.height=H+'px';
- const w=Math.ceil(W/2),h=Math.ceil(H/2);overlayCv.width=w;overlayCv.height=h;
+ const w=C.width,h=C.height;overlayCv.width=w;overlayCv.height=h;
  const g=overlayCv.getContext('2d');const id=g.createImageData(w,h),d=id.data;
- for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=10;}
+ for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=5;}
  g.putImageData(id,0,0);
  const vg=g.createRadialGradient(w/2,h/2,Math.min(w,h)*0.35,w/2,h/2,Math.hypot(w,h)*0.6);
  vg.addColorStop(0,'rgba(30,15,60,0)');vg.addColorStop(1,'rgba(30,15,60,0.32)');g.fillStyle=vg;g.fillRect(0,0,w,h);
@@ -1415,11 +1415,12 @@ function spawnSchool(){const [x,y]=rndWater(wh.x,wh.y,500,1400);const reg=REGION
 const AMBK={home:['turtleS'],reef:['manta','dolphin','turtleS'],wreck:['sharkS','jellyA'],city:['mermaid','mermaid','jellyA'],ice:['orca','seal','dolphin'],polar:['penguin','penguin','seal']};
 const MERM=[['#ff8fb8','#5fd0c0'],['#ffd35a','#8f7fe0'],['#7fd0ff','#ff8f9e'],['#c38bff','#6fd6a0']];
 function updateAmb(dt,reg,R){
- for(let i=amb.length-1;i>=0;i--)if(dist(amb[i].x,amb[i].y,wh.x,wh.y)>2700)amb.splice(i,1);
+ for(let i=amb.length-1;i>=0;i--)if(amb[i].dead||dist(amb[i].x,amb[i].y,wh.x,wh.y)>2700)amb.splice(i,1);
  if(amb.length<3&&Math.random()<0.02){const k=pick((world==='turtle'?AMBT:AMBK)[reg]||['jellyA']);const shallow=/dolphin|orca|seal|penguin|flyfish|velella/.test(k);const [x,y]=rndWater(wh.x,shallow?400:wh.y,R*0.9,R*1.5);amb.push({k,x,y:shallow?clamp(y,150,700):y,ang:rnd(TAU),sp:k==='jellyA'?20:rnd(80,140),t:rnd(10),vy:0,leap:false,c:pick(MERM)});}
  for(const a of amb){a.t+=dt;
   if(a.leap){a.x+=Math.cos(a.ang)*a.sp*dt;a.vy+=900*dt;a.y+=a.vy*dt;a.ang=Math.atan2(a.vy,Math.cos(a.ang)*a.sp>0?a.sp:-a.sp);if(a.y>40&&a.vy>0){a.leap=false;splashSmall(a.x);a.ang=Math.cos(a.ang)>0?0.3:Math.PI-0.3;}continue;}
   if(a.k==='jellyA'){a.y-=(10+Math.sin(a.t*2)*10)*dt;continue;}
+  if(world==='turtle'&&a.y>floorY(a.x)-50){a.dead=1;continue;}
   if(a.k==='velellaA'){a.y=-2;a.x+=(25+curAt(a.x)*60)*dt;continue;}
   a.ang+=Math.sin(a.t*0.4+a.x*0.001)*dt*0.4;
   const d=dist(a.x,a.y,wh.x,wh.y);if(d<wh.len+130&&!/mermaid|dolphin/.test(a.k))a.ang=angLerp(a.ang,Math.atan2(a.y-wh.y,a.x-wh.x),dt*3);
@@ -1596,7 +1597,7 @@ function drawGuide(tg){
  const ax=W/2+dx*k,ay=H/2+dy*k+10,a=Math.atan2(dy,dx),pu=1+Math.sin(T*5)*0.08;
  X.save();X.translate(ax,ay);X.scale(pu,pu);X.shadowColor='rgba(40,20,80,0.3)';X.shadowBlur=12;X.fillStyle='rgba(255,248,238,0.97)';
  X.save();X.rotate(a);X.beginPath();X.moveTo(48,0);X.lineTo(20,-18);X.lineTo(20,18);X.closePath();X.fill();X.restore();
- X.beginPath();X.arc(0,0,30,0,TAU);X.fill();X.shadowBlur=0;X.fillStyle='#e0607e';X.font='800 26px "Baloo 2",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(tg.icon,0,2);X.restore();
+ X.beginPath();X.arc(0,0,30,0,TAU);X.fill();X.shadowBlur=0;if(tg.icon==='🌊')drawWaveIcon(X);else if(tg.icon==='🏖️')drawNestIcon(X);else{X.fillStyle='#e0607e';X.font='800 26px "Baloo 2",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(tg.icon,0,2);}X.restore();
 }
 function drawMinimap(tg){
  const w=Math.min(300,W*0.34),h=34,x0=Math.max(16,0),y0=H-h-Math.max(16,0)-4;
@@ -1616,6 +1617,7 @@ function render(){
  X.setTransform(DPR*z,0,0,DPR*z,DPR*(W/2-cam.x*z+sx),DPR*(H/2-cam.y*z+sy));
  drawFloor();
  drawStreaks();
+ drawCrawlers();
  for(const f of floesNear(cam.x-W/2/z,cam.x+W/2/z))drawFloe(X,f);
  for(const p of pl){const tw=0.8+0.2*Math.sin(T*3+p.ph),s=p.r*4.2*tw;X.globalAlpha=p.a;X.drawImage(SPR[p.s],p.x-s,p.y-s,s*2,s*2);}X.globalAlpha=1;
  for(const s of fishS){const col=rgb(pal[s.col]),colD=rgb(shade(pal[s.col],-0.2));for(const f of s.fish){X.save();X.translate(s.x+f.ox+Math.sin(T*1.5+f.ph)*6,s.y+f.oy+Math.cos(T*1.3+f.ph)*4);X.rotate(s.a);if(Math.cos(s.a)<0)X.scale(1,-1);drawFishOne(X,s.stripe?'#ff8a4c':col,colD,f.sz,T*10+f.ph,s.stripe);X.restore();}}
@@ -1633,7 +1635,7 @@ function render(){
  drawSurface(sy0);
  X.setTransform(DPR,0,0,DPR,0,0);
  for(let i=0;i<24;i++){const x=((i*137.5-cam.x*cam.zoom*1.3)%W+W)%W,y=((i*91.3-cam.y*cam.zoom*1.3+T*8*(1+i%3))%H+H)%H;if(y<sy0)continue;X.fillStyle=`rgba(255,255,255,${0.12+0.1*Math.sin(T+i)})`;X.beginPath();X.arc(x,y,1+(i%3),0,TAU);X.fill();}
- X.drawImage(overlayCv,0,0,W,H);
+ X.setTransform(1,0,0,1,0,0);X.drawImage(overlayCv,0,0);X.setTransform(DPR,0,0,DPR,0,0);
  if(mode==='play'){const tg=getTarget();drawGuide(tg);drawMinimap(tg);}
 }
 function drawAmb(a){
@@ -2070,9 +2072,10 @@ function genBgT(li,i){const Ly=LAYERS[li],r=mulberry32(hash3(i,li,177)),o=[],x=(
 if(reg==='storm'&&r()<0.4)o.push({kind:'jellycloud',x,y:600+r()*800,ref:900,sc,seed});}
  return o;}
 function genFloorT(i){const TT=420,r=mulberry32(hash3(i,5,199)),x0=i*TT,reg=REGIONS[regIdx(x0+TT/2)].id,o=[],tr=[];
- const add=k=>{const x=x0+r()*TT;o.push({kind:k,x,y:floorY(x)+6,seed:(r()*1e9)|0,sc:0.8+r()*0.5});};
+ const LK={oats:1,shellsand:1,driftwood:1};
+ const add=k=>{const x=x0+r()*TT,sd=(r()*1e9)|0,sc=0.8+r()*0.5,fy=floorY(x);if(LK[k]?fy>-20:fy<30)return;o.push({kind:k,x,y:fy+6,seed:sd,sc});};
  const land=floorY(x0+TT/2)<0;
- if(land){if(r()<0.8)add('oats');if(r()<0.5)add('oats');if(r()<0.4)add('shellsand');if(r()<0.25)add('driftwood');if(x0>-1300&&x0<-500)add('babies');}
+ if(land){if(r()<0.8)add('oats');if(r()<0.5)add('oats');if(r()<0.4)add('shellsand');if(r()<0.25)add('driftwood');}
  else switch(reg){
   case 'nest':case 'home':case 'coast':if(r()<0.8)add('grass');if(r()<0.6)add('grass');if(r()<0.4)add('rock');if(r()<0.3)add('fan');if(r()<0.3)add('star');break;
   case 'carib':add('fan');if(r()<0.8)add('brain');if(r()<0.6)add('tubes');if(r()<0.7)add('grass');if(r()<0.5)add('anemone');if(r()<0.3)add('star');break;
@@ -2115,6 +2118,24 @@ function pickWorld(w){initAudio();setWorld(w);initNpcs();showWorldActions();}
 const TITLE0=L('Tengeri mesék','Ocean Tales'),SUB0=L('Kivel indulsz útnak?','Who will you travel with?'),BACK0=L('◀ Másik mese','◀ Other story');
 const TTHANKS=[L('Köszönöm! Igazi hős vagy!','Thank you! You’re a real hero!'),L('Hurrá! Tudtam, hogy számíthatok rád!','Hooray! I knew I could count on you!'),L('Ez csodás! Fogadd el ezt a kis ajándékot!','Wonderful! Please take this little gift!'),L('Te vagy a tenger legkedvesebb teknőse!','You’re the kindest turtle in the sea!')];
 function freeStage(){return world==='turtle'&&gen===2?Math.min(3,Math.floor(freeCount/2)):3;}
+
+function drawCrawlers(){
+ if(world!=='turtle')return;const z=cam.zoom;if(cam.x-W/2/z>-150||cam.x+W/2/z<-1500)return;
+ for(let i=0;i<7;i++){const u=((T*0.05+i*0.143)%1),x=-1350+u*1080,g=floorY(x);if(g>-6)continue;
+  const fade=clamp((-300-x)/90,0,1)*clamp(u*8,0,1),y=g-6+Math.abs(Math.sin(T*6+i))*-1.5;
+  X.save();X.globalAlpha=fade;X.translate(x,y);X.rotate(Math.atan2(floorY(x+10)-floorY(x-10),20));drawTurtle(X,T*3+i,0.3,TPAL.hatch);X.restore();}
+ X.globalAlpha=1;}
+function drawWaveIcon(g){g.save();g.beginPath();g.arc(0,0,24,0,TAU);g.clip();
+ const gr=g.createLinearGradient(0,-24,0,24);gr.addColorStop(0,'#cfeffa');gr.addColorStop(1,'#bfe6f5');g.fillStyle=gr;g.fillRect(-26,-26,52,52);
+ g.fillStyle='#4fb3d9';g.beginPath();g.moveTo(-26,26);g.lineTo(-26,2);g.bezierCurveTo(-16,-6,-8,-6,0,2);g.bezierCurveTo(8,10,16,10,26,2);g.lineTo(26,26);g.closePath();g.fill();
+ g.fillStyle='#2f86b8';g.beginPath();g.moveTo(-26,26);g.lineTo(-26,13);g.bezierCurveTo(-16,6,-8,6,0,13);g.bezierCurveTo(8,20,16,20,26,13);g.lineTo(26,26);g.closePath();g.fill();
+ g.strokeStyle='#ffffff';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(-20,-2);g.bezierCurveTo(-13,-8,-7,-8,-1,-2);g.stroke();
+ g.beginPath();g.moveTo(5,6);g.bezierCurveTo(10,9,14,9,18,6);g.stroke();
+ g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(12,-12,2.2,0,TAU);g.arc(-12,14,1.8,0,TAU);g.fill();g.restore();}
+function drawNestIcon(g){g.save();g.beginPath();g.arc(0,0,24,0,TAU);g.clip();g.fillStyle='#2a3a6e';g.fillRect(-26,-26,52,52);
+ g.fillStyle='#fff6d8';g.beginPath();g.arc(12,-12,5,0,TAU);g.fill();
+ g.fillStyle='#e8d2a0';g.beginPath();g.ellipse(0,20,30,14,0,0,TAU);g.fill();
+ g.fillStyle='#fffaf0';[[-7,6],[1,4],[8,7],[-2,11],[5,12]].forEach(p=>{g.beginPath();g.ellipse(p[0],p[1],4.2,5,0,0,TAU);g.fill();});g.restore();}
 function drawSkyT(sy0){
  const night=skyAt(cam.x,'night'),storm=skyAt(cam.x,'storm'),isle=skyAt(cam.x,'isle'),palm=skyAt(cam.x,'palm'),sun=(1-night)*(1-storm);
  if(night>0){for(const s of skyStars){X.fillStyle=`rgba(255,255,240,${night*(0.5+0.5*Math.sin(T*2+s.ph))})`;X.beginPath();X.arc(s.x*W,s.y*sy0*0.85,s.r,0,TAU);X.fill();}
