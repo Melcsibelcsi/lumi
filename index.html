@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#2f8fa8">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Tengeri mesék: Lumi és Toti</title>
-<meta name="claude:search" content="A gentle story game for young children about a whale family. Swim through a big ocean with a coral reef, pirate shipwrecks, a sunken city and icy polar seas, surface to breathe, collect treasures and help sea friends like dolphins, orcas, seals, penguins, mermaids and polar bears. Two generations of adventures and endless free quests. A second story follows Toti the loggerhead turtle on the Gulf Stream, from a Florida beach through the Sargasso Sea, the Azores and the Caribbean back home. Hungarian and English with read-aloud voices.">
+<title>Kék utazások: Lumi, Toti és Lazi</title>
+<meta name="claude:search" content="A gentle story game for young children about a whale family. Swim through a big ocean with a coral reef, pirate shipwrecks, a sunken city and icy polar seas, surface to breathe, collect treasures and help sea friends like dolphins, orcas, seals, penguins, mermaids and polar bears. Two generations of adventures and endless free quests. A second story follows Toti the loggerhead turtle on the Gulf Stream, from a Florida beach through the Sargasso Sea, the Azores and the Caribbean back home. A third follows Lazi the Atlantic salmon from a Norwegian mountain stream down the river and fjord to the North Atlantic and back up the waterfalls. Hungarian and English with read-aloud voices.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
 <style>
 /* VOICE: tender bedtime-story adventure for a six-year-old
@@ -64,7 +64,7 @@ button,select{font-family:inherit;border:0;cursor:pointer;color:inherit;touch-ac
 .pill.main{background:linear-gradient(180deg,#ffd38a,#ff9b7d);color:#fff;text-shadow:0 2px 3px rgba(130,50,30,.35);box-shadow:0 8px 0 #d9735a,0 16px 40px rgba(40,20,90,.3)}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 #langPick{margin-top:22px;display:flex;gap:10px}
-#worlds{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+#worlds{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
 .wpick{background:rgba(255,250,242,.92);border-radius:30px;padding:10px 14px 8px;box-shadow:0 8px 0 rgba(180,110,90,.35),0 16px 40px rgba(40,20,90,.3);display:flex;flex-direction:column;align-items:center;transition:transform .1s}
 .wpick:active{transform:scale(.95)}
 .wpick canvas{width:220px;height:150px;border-radius:22px}
@@ -141,9 +141,9 @@ button,select{font-family:inherit;border:0;cursor:pointer;color:inherit;touch-ac
 <div id="card" class="overlay"><div class="num"></div><div class="ttl"></div><div class="sub"></div><div class="tap"></div></div>
 
 <div id="title" class="overlay">
-  <h1 id="tTitle">Tengeri mesék</h1>
+  <h1 id="tTitle">Kék utazások</h1>
   <p id="tSub"></p>
-  <div id="worlds"><button class="wpick" id="wWhale"><canvas width="220" height="150"></canvas><b>Lumi</b></button><button class="wpick" id="wTurtle"><canvas width="220" height="150"></canvas><b>Toti</b></button></div>
+  <div id="worlds"><button class="wpick" id="wWhale"><canvas width="220" height="150"></canvas><b>Lumi</b></button><button class="wpick" id="wTurtle"><canvas width="220" height="150"></canvas><b>Toti</b></button><button class="wpick" id="wSalmon"><canvas width="220" height="150"></canvas><b>Lazi</b></button></div>
   <div id="wActions" class="hidden"><button class="pill main" id="tCont"></button><button class="pill" id="tNew"></button><div><button id="tBack"></button></div></div>
   <div id="langPick"><button data-l="hu">Magyar</button><button data-l="en">English</button></div>
 </div>
@@ -192,7 +192,7 @@ function savePrefs(){try{localStorage.setItem('lumi-prefs',JSON.stringify({lang,
 
 /* ================= world ================= */
 const FLOOR=2200;let XMIN=-12600,XMAX=16600,world='whale';
-function floorY(x){const w=45*Math.sin(x*0.0011)+28*Math.sin(x*0.0031+2)+12*Math.sin(x*0.009+1);if(world!=='turtle')return FLOOR-w;
+function floorY(x){const w=45*Math.sin(x*0.0011)+28*Math.sin(x*0.0031+2)+12*Math.sin(x*0.009+1);if(world==='salmon')return depthAt(x)-w*0.35;if(world!=='turtle')return FLOOR-w;
  const base=depthAt(x)-w*0.6,b1=-60+(x+400)*0.55,b2=-60+(XMAX-1100-x)*0.55;return Math.min(base,Math.max(-60,b1),Math.max(-60,b2));}
 let REGIONS=[
  {id:'polar',x0:-99999,x1:-8200,name:L('Sarki jég','Polar Ice'),icon:'🐻‍❄️',cx:-10200},
@@ -1005,6 +1005,7 @@ function cached(key,fn){let t=tileCache.get(key);if(!t){t=fn();tileCache.set(key
 const LAYERS=[{p:0.3,T:700,fog:0.45},{p:0.6,T:600,fog:0.22}];
 function genBg(li,i){
  if(world==='turtle')return genBgT(li,i);
+ if(world==='salmon')return genBgS(li,i);
  const Ly=LAYERS[li],r=mulberry32(hash3(i,li,77)),o=[],x=(i+0.2+r()*0.6)*Ly.T,reg=REGIONS[regIdx(x/Ly.p)].id;
  const seed=(r()*1e9)|0,sc=0.75+r()*0.7;
  if(li===0){
@@ -1022,6 +1023,7 @@ function genBg(li,i){
 }
 function genFloor(i){
  if(world==='turtle')return genFloorT(i);
+ if(world==='salmon')return genFloorS(i);
  const TT=420,r=mulberry32(hash3(i,5,99)),x0=i*TT,reg=REGIONS[regIdx(x0+TT/2)].id,o=[],tr=[];
  const add=k=>{const x=x0+r()*TT;o.push({kind:k,x,y:floorY(x)+6,seed:(r()*1e9)|0,sc:0.8+r()*0.5});};
  switch(reg){
@@ -1037,6 +1039,7 @@ function genFloor(i){
 }
 function genFloes(i){
  if(world==='turtle')return genFloesT(i);
+ if(world==='salmon')return genFloesS(i);
  const TT=900,r=mulberry32(hash3(i,9,13)),x=(i+0.2+r()*0.6)*TT;const f=[];
  if(x<-2500&&x>XMIN-400&&r()<0.6){let ok=true;for(const k in FIXED_FLOES)if(Math.abs(FIXED_FLOES[k].x-x)<700)ok=false;
   if(ok)f.push({x,w:160+r()*260,h:12+r()*14,d:40+r()*80,deco:x<-8200?(r()<0.6?'peng':null):(r()<0.5?'seal':null),seed:(r()*1e9)|0});}
@@ -1114,9 +1117,18 @@ function drawPortrait(g,who,size){
  g.setTransform(s,0,0,s,0,0);g.translate(80,86);
  const kind=who==='hero'?'hero':(CH[who]||{}).kind;
  switch(kind){
-  case 'hero':if(world==='turtle'){g.translate(-6,6);drawTurtle(g,T,1.3,heroTPal());break;}drawWhale(g,0,0,0,132,1,heroCols(),{elder:gen===1&&stage>=3?0.7:0});break;
+  case 'hero':if(world==='salmon'){g.translate(-4,0);drawSalmon(g,T*3,1.3,heroLook());break;}if(world==='turtle'){g.translate(-6,6);drawTurtle(g,T,1.3,heroTPal());break;}drawWhale(g,0,0,0,132,1,heroCols(),{elder:gen===1&&stage>=3?0.7:0});break;
   case 'sperm':g.translate(-10,0);drawWhale(g,0,0,0,who==='calf'?110:140,1,SPERMC,{sperm:1});break;
   case 'pelican':g.translate(-10,24);drawPelican(g,T,1.5);break;
+  case 'salmon':g.translate(-4,0);drawSalmon(g,T*3,1.3,'spawn');break;
+  case 'mussel':g.translate(0,10);drawMussel(g,T,1.9);break;
+  case 'dipper':g.translate(-6,-4);drawDipper(g,T,1.9);break;
+  case 'otter':g.translate(-16,4);drawOtter(g,T,1.35);break;
+  case 'beaver':g.translate(-10,6);drawBeaver(g,T,1.5);break;
+  case 'lumpfish':drawLumpfish(g,T,2);break;
+  case 'herring':drawHerring(g,T,1.5,1);break;
+  case 'puffin':g.translate(-10,14);drawPuffin(g,T,2);break;
+  case 'gshark':g.translate(-10,2);drawGshark(g,T,1.2);break;
   case 'flyfish':g.translate(-4,4);drawFlyfish(g,T,2);break;
   case 'manowar':g.translate(0,-14);drawManowar(g,T,1.7);break;
   case 'mahi':g.translate(-4,0);drawMahi(g,T,1.6);break;
@@ -1174,8 +1186,10 @@ function homeOf(id){
   case 'tini':return flags.cityLit?[13300,1450]:[c.hx,c.hy];
  }
  if(c.floe){const f=floeOf(c.floe);return[f.x+(c.off||0),-f.h-(STANDY[c.kind]||20)*c.s];}
- if(world==='turtle'){const eh={tinta:['tintamama',90,-60],mcalf:['lali',100,50],ilka:['eels',20,10]}[id];if(eh&&flags[id+'Home']){const h=homeOf(eh[0]);return[h[0]+eh[1],h[1]+eh[2]];}
-  if(c.hy==='land')return[c.hx,floorY(c.hx)-(STANDY[c.kind]||14)*(c.s||1)];if(c.hy==='surf')return[c.hx,-(SURFY[c.kind]||5)*(c.s||1)];if(c.hy==='floor')return[c.hx,floorY(c.hx)-40*(c.s||1)];}
+ if(world==='salmon'&&id==='lazi'&&flags.laziLeft)return[XMAX-400,500];
+ if(world==='turtle'){const eh={tinta:['tintamama',90,-60],mcalf:['lali',100,50],ilka:['eels',20,10]}[id];if(eh&&flags[id+'Home']){const h=homeOf(eh[0]);return[h[0]+eh[1],h[1]+eh[2]];}}
+ if(world!=='whale'){
+  if(c.hy==='land')return[c.hx,floorY(c.hx)-(STANDY[c.kind]||14)*(c.s||1)];if(c.hy==='surf')return[c.hx,-(SURFY[c.kind]||5)*(c.s||1)];if(c.hy==='floor')return[c.hx,floorY(c.hx)-(world==='salmon'?22:40)*(c.s||1)];}
  return[c.hx,c.hy==='floor'?floorY(c.hx)-55:c.hy];
 }
 function npcActive(id){
@@ -1184,6 +1198,7 @@ function npcActive(id){
  if(id==='pup2')return gen===2;
  if(id==='tmp')return !!(FQ&&npcs.tmp);
  if(id==='toti')return gen===2;
+ if(id==='lazi')return world==='salmon'&&gen===2&&!(flags.laziLeft&&npcs.lazi&&Math.abs(npcs.lazi.x-wh.x)>1600);
  return true;
 }
 function initNpcs(){npcs={};for(const id in CH){if(id==='tmp')continue;const c=CH[id],[hx,hy]=homeOf(id);npcs[id]={id,x:hx,y:hy,hx,hy,t:rnd(10),face:1,ang:0,ph:0,len:c.len||0,s:c.s||1,follow:false,hidden:false,vx:0,vy:0,kx:0,ky:0,puff:0};}
@@ -1218,15 +1233,17 @@ function startStep(){
  if(s.k==='nop'){next();return;}
  if(s.intro){stepBusy=true;setTimeout(()=>startDialog(s.intro,begin),300);}else begin();
 }
-function rndWater(cx,cy,r0,r1){for(let k=0;k<20;k++){const a=rnd(TAU),d=rnd(r0,r1),x=clamp(cx+Math.cos(a)*d,XMIN+200,XMAX-200),y=cy+Math.sin(a)*d;if(y>260&&y<floorY(x)-140)return[x,y];}
+function rndWater(cx,cy,r0,r1){for(let k=0;k<20;k++){const a=rnd(TAU),d=rnd(r0,r1),x=clamp(cx+Math.cos(a)*d,XMIN+200,XMAX-200),y=cy+Math.sin(a)*d;if(y>(world==='salmon'?80:260)&&y<floorY(x)-(world==='salmon'?60:140))return[x,y];}
+ if(world==='salmon'){const x=clamp(cx,XMIN+200,XMAX-200);return[x,clamp(cy,80,Math.max(90,floorY(x)-60))];}
  if(world==='turtle'){let x=clamp(cx,XMIN+200,XMAX-200);for(let k=0;k<30&&floorY(x)<620;k++)x+=(x<20000?1:-1)*rnd(200,500);return[x,clamp(cy,300,floorY(x)-200)];}
  return[cx,clamp(cy,300,1500)];}
 function beginStep(s){
+ if(STEPX[s.k]&&STEPX[s.k].begin){STEPX[s.k].begin(s);return;}
  const g=s.near&&npcs[s.near];const gx=g?g.hx:wh.x,gy=g?Math.max(400,g.hy):wh.y;
  const onSand=world==='turtle'&&g&&floorY(gx)<0,sandPt=()=>{const x=clamp(gx+rnd(-450,300),XMIN+150,XMAX-150);return[x,floorY(x)-16];};
  switch(s.k){
-  case 'findnpc':{const n=npcs[s.npc];const [x,y]=rndWater(n.hx,Math.max(500,n.hy),world==='turtle'?350:600,world==='turtle'?650:900);n.hidden=true;n.hideX=x;n.hideY=y;n.x=x;n.y=y;const oa=rnd(TAU),od=rnd(60,140);q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
-  case 'find':{const [x,y]=onSand?sandPt():rndWater(gx,gy,world==='turtle'?350:600,world==='turtle'?650:950);const oa=rnd(TAU),od=rnd(60,150);q.item={kind:s.item,x,y,revealed:false,rev:0,carried:false};q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
+  case 'findnpc':{const n=npcs[s.npc];const [x,y]=rndWater(n.hx,Math.max(500,n.hy),world!=='whale'?350:600,world!=='whale'?650:900);n.hidden=true;n.hideX=x;n.hideY=y;n.x=x;n.y=y;const oa=rnd(TAU),od=rnd(60,140);q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
+  case 'find':{const [x,y]=onSand?sandPt():rndWater(gx,gy,world!=='whale'?350:600,world!=='whale'?650:950);const oa=rnd(TAU),od=rnd(60,150);q.item={kind:s.item,x,y,revealed:false,rev:0,carried:false};q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
   case 'collect':{q.items=[];for(let i=0;i<s.n;i++){const [x,y]=onSand?sandPt():s.far?rndWater(gx,gy,500,1100):rndWater(gx,gy,220,700);if(s.decoy&&i<3){const [dx,dy]=rndWater(gx,gy,220,600);(q.decoys=q.decoys||[]).push({x:dx,y:dy});}q.items.push({kind:s.item,x:s.surface?gx+(i-(s.n-1)/2)*rnd(220,320):x,y:s.surface?8:y,got:false});}break;}
   case 'ride':case 'leap':q.t=0;q.k=0;break;
   case 'bubbles':{const o=npcs[s.npc];q.items=[];for(let i=0;i<s.n;i++){const a=i/s.n*TAU+rnd(0.4),d=rnd(180,440);q.items.push({x:o.x+Math.cos(a)*d,y:clamp(o.y+Math.sin(a)*d,200,floorY(o.x)-150),vx:rnd(-40,40),vy:rnd(-40,40),r:24,ph:rnd(TAU),got:false});}break;}
@@ -1246,6 +1263,7 @@ function beginStep(s){
 }
 function stepUpdate(dt){
  const s=cur();if(!s||paused()||stepBusy)return;
+ if(STEPX[s.k]&&STEPX[s.k].update){STEPX[s.k].update(s,dt);return;}
  const near=(n,extra)=>n&&!n.hidden&&(isSurf(n.id)&&CH[n.id].hy!=='land'?(Math.abs(wh.x-n.x)<260+wh.len*0.4&&wh.y<320):dist(wh.x,wh.y,n.x,n.y)<(extra||npcRad(n.id))+wh.len*0.45);
  switch(s.k){
   case 'eat':if(stepEaten>=s.n)next();break;
@@ -1276,7 +1294,7 @@ function stepUpdate(dt){
  }
 }
 function afterMeet(s){
- if(s.unlock){skills[s.unlock]=true;const t=world==='turtle'?TSK[s.unlock]:{song:L('Új képesség: Ének 🎵','New skill: Song 🎵'),dash:L('Új képesség: Suhanás 💨','New skill: Dash 💨'),wisdom:L('Új képesség: Bölcsesség ✨<br>A plankton magától hozzád úszik','New skill: Wisdom ✨<br>Plankton swims to you')}[s.unlock];toast(tx(t));chime();updateSkillsUI();}
+ if(s.unlock){skills[s.unlock]=true;const t=world==='salmon'?SSK[s.unlock]:world==='turtle'?TSK[s.unlock]:{song:L('Új képesség: Ének 🎵','New skill: Song 🎵'),dash:L('Új képesség: Suhanás 💨','New skill: Dash 💨'),wisdom:L('Új képesség: Bölcsesség ✨<br>A plankton magától hozzád úszik','New skill: Wisdom ✨<br>Plankton swims to you')}[s.unlock];toast(tx(t));chime();updateSkillsUI();}
  if(s.lesson)addLesson(s);
  if(s.join==='mira'){npcs.mira.follow=true;npcs.mira.slot=1;flags.miraJoined=true;setTimeout(()=>toast(lang==='hu'?'Mira mostantól veled úszik 💙':'Mira swims with you now 💙'),s.lesson?3200:0);}
  if(s.flag)flags[s.flag]=true;
@@ -1295,6 +1313,7 @@ function giftPlankton(){for(let i=0;i<8;i++){const [x,y]=rndWater(wh.x,wh.y,120,
 let FREE_GIVERS=['turtle','seahorse','octopus','ricsi','marina','tini','csaba','olga','pipi','macko','rezso','dani','pufi','norbi','dragon','mama','fanni'];
 function startFree(){
  if(world==='turtle')return startFreeT();
+ if(world==='salmon')return startFreeS();
  const FS=FREE_SETS[world],near=FREE_GIVERS.filter(id=>npcs[id]&&Math.abs(npcs[id].hx-wh.x)<12000),g=pick(near.length>2?near:FREE_GIVERS),t=(Math.random()*5)|0,rw={kind:pick(world==='turtle'?['shell','gem','pearl','star']:['shell','coin','gem','pearl','star','crystal']),n:2};
  let Q;
  const TH=world==='turtle'?TTHANKS:THANKS,thanks=[[g,pick(TH)]];
@@ -1313,9 +1332,10 @@ function startFree(){
 /* ================= skills ================= */
 function doSong(){
  if(!skills.song||wh.songCd>0||paused()||mode!=='play')return;
- initAudio();wh.songCd=1.4;sangFlag=true;if(world==='turtle')senseSnd();else whaleSongSnd();
+ initAudio();wh.songCd=1.4;sangFlag=true;if(world!=='whale')senseSnd();else whaleSongSnd();
+ {const cs=cur();if(cs&&STEPX[cs.k]&&STEPX[cs.k].sense&&!stepBusy)STEPX[cs.k].sense(cs);}
  for(let i=0;i<3;i++)rings.push({x:wh.x,y:wh.y,r:wh.len*0.3,life:0,delay:i*0.2});
- for(let i=0;i<4;i++)notes.push({x:wh.x+rnd(-30,30),y:wh.y-wh.len*0.2,vx:rnd(-30,30),vy:rnd(-70,-40),life:0,ch:world==='turtle'?'✦':i%2?'♪':'♫'});
+ for(let i=0;i<4;i++)notes.push({x:wh.x+rnd(-30,30),y:wh.y-wh.len*0.2,vx:rnd(-30,30),vy:rnd(-70,-40),life:0,ch:world!=='whale'?'✦':i%2?'♪':'♫'});
  const R=560+wh.len*0.5,s=cur();
  if(q.item&&!q.item.revealed&&q.item.kind!=='chest'&&dist(wh.x,wh.y,q.item.x,q.item.y)<R){q.item.revealed=true;focusPts([[q.item.x,q.item.y]],2);burst(q.item.x,q.item.y,30,[255,250,220]);setTimeout(chime,300);}
  if(s&&s.k==='findnpc'){const n=npcs[s.npc];if(n.hidden&&dist(wh.x,wh.y,n.x,n.y)<R){n.hidden=false;n.puff=1;focusPts([[n.x,n.y]],2);burst(n.x,n.y,30,[255,250,220]);setTimeout(chime,300);}}
@@ -1344,28 +1364,30 @@ const ptr={down:false,x:0,y:0,id:null};const keys={};
 function s2w(x,y){return[(x-W/2)/cam.zoom+cam.x,(y-H/2)/cam.zoom+cam.y];}
 C.addEventListener('pointerdown',e=>{
  initAudio();if(mode!=='play'||paused())return;
+ {const cs=cur();if(cs&&cs.k==='hatch'&&!stepBusy){STEPX.hatch.tap(cs);return;}}
  const [wx,wy]=s2w(e.clientX,e.clientY);
  let best=null,bd=1e9;for(const id in npcs){const n=npcs[id];if(!chatOn||!npcActive(id)||n.hidden||!FACTS[id])continue;const d=dist(wx,wy,n.x,n.y);if(d<npcRad(id)*0.85+18/cam.zoom&&d<bd){bd=d;best=id;}}
  const s=cur();if(best&&!(s&&s.npc===best&&(s.k==='meet'||s.k==='talk'))){startDialog([[best,nextFact(best)]]);return;}
  ptr.down=true;ptr.id=e.pointerId;ptr.x=e.clientX;ptr.y=e.clientY;});
 addEventListener('pointermove',e=>{if(ptr.down&&e.pointerId===ptr.id){ptr.x=e.clientX;ptr.y=e.clientY;}});
 const up=e=>{if(e.pointerId===ptr.id)ptr.down=false;};addEventListener('pointerup',up);addEventListener('pointercancel',up);
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();if(dlg.lines)nextLine();else doSong();}if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='Enter'&&dlg.lines)nextLine();});
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();const cs=cur();if(dlg.lines)nextLine();else if(cs&&cs.k==='hatch'&&!stepBusy&&mode==='play')STEPX.hatch.tap(cs);else doSong();}if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='Enter'&&dlg.lines)nextLine();});
 addEventListener('keyup',e=>{keys[e.code]=false;});
 
 /* ================= update ================= */
 function viewR(){return Math.hypot(W,H)/2/cam.zoom;}
 function update(dt){
- T+=dt;const tp=palAt(cam.x),pk=Math.min(1,dt*1.5);for(const k in pal)pal[k]=mixc(pal[k],tp[k],pk);
+ wh.px=wh.x;T+=dt;const tp=palAt(cam.x),pk=Math.min(1,dt*1.5);for(const k in pal)pal[k]=mixc(pal[k],tp[k],pk);
  const P=paused();let dx=0,dy=0,mag=0;
  if(mode==='play'&&!P){
   if(ptr.down){const [wx,wy]=s2w(ptr.x,ptr.y),ddx=wx-wh.x,ddy=wy-wh.y,d=Math.hypot(ddx,ddy);if(d>6){dx=ddx/d;dy=ddy/d;mag=clamp(d/(wh.len*1.2),0.15,1);}}
   const kx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),ky=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
   if(kx||ky){const d=Math.hypot(kx,ky);dx=kx/d;dy=ky/d;mag=1;}
- }else if(mode==='title'){const tx_=(world==='turtle'?2600:0)+Math.cos(T*0.25)*380,ty=(world==='turtle'?450:600)+Math.sin(T*0.5)*(world==='turtle'?120:200),ddx=tx_-wh.x,ddy=ty-wh.y,d=Math.hypot(ddx,ddy)||1;dx=ddx/d;dy=ddy/d;mag=0.45;}
+ }else if(mode==='title'){const tx_=(world==='turtle'?2600:world==='salmon'?3600:0)+Math.cos(T*0.25)*380,ty=(world==='turtle'?450:world==='salmon'?220:600)+Math.sin(T*0.5)*(world==='turtle'?120:world==='salmon'?90:200),ddx=tx_-wh.x,ddy=ty-wh.y,d=Math.hypot(ddx,ddy)||1;dx=ddx/d;dy=ddy/d;mag=0.45;}
+ {const cs=cur();if(mode==='play'&&cs&&cs.k==='hatch'){dx=dy=mag=0;}}
  if(wh.dash>0){wh.dash-=dt;if(!mag){dx=Math.cos(wh.ang);dy=Math.sin(wh.ang);mag=1;}if(Math.random()<0.5&&wh.y>0)bub.push({x:wh.x-Math.cos(wh.ang)*wh.len*0.5,y:wh.y-Math.sin(wh.ang)*wh.len*0.5,r:rnd(2,5),vy:-rnd(20,50),life:0,ph:rnd(TAU)});}
  const lowAir=wh.air<=0?0.55:1,TW=world==='turtle';
- const maxSp=(TW?150+wh.len*1.7:230+wh.len*1.25)*(wh.dash>0?2.2:1)*lowAir,resp=mag?2.4:(P?5:0.9);
+ const maxSp=(TW?150+wh.len*1.7:world==='salmon'?180+wh.len*1.8:230+wh.len*1.25)*(wh.dash>0?2.2:1)*lowAir,resp=mag?2.4:(P?5:0.9);
  const gnd=floorY(wh.x),onLand=TW&&gnd<10&&wh.y>gnd-wh.len*0.6;
  const inAir=wh.y<0&&!onLand;
  if(onLand){wh.vx=lerp(wh.vx,dx*mag*maxSp*0.45,Math.min(1,dt*resp));wh.vy=0;wh.x+=wh.vx*dt;wh.y=lerp(wh.y,floorY(wh.x)-wh.len*0.22,Math.min(1,dt*10));if(Math.abs(wh.vx)>8)wh.ang=angLerp(wh.ang,wh.vx>0?Math.atan2(floorY(wh.x+20)-floorY(wh.x-20),40):Math.PI,Math.min(1,dt*6));}
@@ -1373,10 +1395,11 @@ function update(dt){
  wh.vx=lerp(wh.vx,dx*mag*maxSp,Math.min(1,dt*(inAir?0.6:resp)));
  if(inAir)wh.vy+=1100*dt;else wh.vy=lerp(wh.vy,dy*mag*maxSp,Math.min(1,dt*resp));
  const calm=cur()&&cur().k==='rest'&&q.spot&&dist(wh.x,wh.y,q.spot.x,q.spot.y)<220;
- if(TW&&!P&&mode==='play'&&wh.y>0&&!calm)wh.x+=curAt(wh.x)*bandF(wh.y)*240*dt;
+ if(world!=='whale'&&!P&&mode==='play'&&wh.y>0&&!calm)wh.x+=curAt(wh.x)*bandF(wh.y)*240*dt;
  wh.x+=wh.vx*dt;wh.y+=wh.vy*dt;}
  if(TW&&mode==='play'&&!P&&!wh.wasAir&&inAir&&wh.vy<-120&&cur()&&cur().k==='leap'){q.k=(q.k||0)+1;chime();burst(wh.x,0,24,[220,245,255]);}
  if(wh.x<XMIN){wh.x=XMIN;wh.vx=Math.abs(wh.vx)*0.5;if(T>edgeToast){edgeToast=T+5;toast(UIW('edge'));}}
+ fallsPhys();
  if(wh.x>XMAX){wh.x=XMAX;wh.vx=-Math.abs(wh.vx)*0.5;if(T>edgeToast){edgeToast=T+5;toast(UIW('edge'));}}
  const fl=floorY(wh.x)-wh.len*0.22;if(wh.y>fl){wh.y=fl;wh.vy=Math.min(0,wh.vy);}
  if(wh.y<-wh.len*1.4){wh.y=-wh.len*1.4;}
@@ -1386,11 +1409,11 @@ function update(dt){
  wh.songCd=Math.max(0,wh.songCd-dt);wh.dashCd=Math.max(0,wh.dashCd-dt);wh.spoutCd=Math.max(0,wh.spoutCd-dt);
  wh.blinkT-=dt;if(wh.blinkT<0){wh.blink=0.14;wh.blinkT=rnd(2,5);}wh.blink=Math.max(0,wh.blink-dt);
  // air
- if(mode==='play'&&!P){if(wh.y<40){if(wh.air<0.92&&wh.spoutCd<=0){if(TW){if(!onLand)splashSmall(wh.x);}else spout();wh.spoutCd=2;}wh.air=Math.min(1,wh.air+dt*0.8);}else wh.air=Math.max(0,wh.air-dt/(TW?170:gen===2&&stage===0?65:85));}
+ if(world==='salmon')wh.air=1;else if(mode==='play'&&!P){if(wh.y<40){if(wh.air<0.92&&wh.spoutCd<=0){if(TW){if(!onLand)splashSmall(wh.x);}else spout();wh.spoutCd=2;}wh.air=Math.min(1,wh.air+dt*0.8);}else wh.air=Math.max(0,wh.air-dt/(TW?170:gen===2&&stage===0?65:85));}
  // growth
  const fullLen=FQ||(cur()&&cur().k==='free')?LEN[freeStage()]:LEN[stage]+(LEN[stage+1]-LEN[stage])*clamp(chFood/chNeed,0,1);
  wh.lenT=fullLen;wh.len=lerp(wh.len,wh.lenT,dt*0.8);
- const frac=0.17+0.09*clamp((wh.len-70)/150,0,1),zt=Math.min(TW?(onLand||gnd<120?1.45:2.1):9,Math.min(W,H)*frac/wh.len);
+ const frac=0.17+0.09*clamp((wh.len-70)/150,0,1),zt=Math.min(world!=='whale'?(onLand||(TW&&gnd<120)?1.45:2.1):9,Math.min(W,H)*frac/wh.len);
  if(focus&&focus.until&&T>focus.until)focus=null;
  if(focus&&mode==='play'){
   const P2=[[wh.x,wh.y]];for(const id of focus.ids){const n=npcs[id];if(n&&npcActive(id)&&!n.hidden&&dist(n.x,n.y,wh.x,wh.y)<1800)P2.push([n.x,n.y]);}for(const p of focus.pts)P2.push(p);
@@ -1401,32 +1424,32 @@ function update(dt){
  }else{
  cam.zoom=lerp(cam.zoom,zt,Math.min(1,dt*1.2));
  cam.x=lerp(cam.x,wh.x+wh.vx*0.25,Math.min(1,dt*2.5));
- const lo=TW?Math.min(H*0.1/cam.zoom,wh.y-H*0.14/cam.zoom):H*0.1/cam.zoom,cty=clamp(wh.y+wh.vy*0.2-(onLand?H*0.14/cam.zoom:0),lo,Math.max(lo,floorY(cam.x)-H*0.22/cam.zoom));cam.y=lerp(cam.y,cty,Math.min(1,dt*2.5));}
+ const lo=world!=='whale'?Math.min(H*0.1/cam.zoom,wh.y-H*0.14/cam.zoom):H*0.1/cam.zoom,cty=clamp(wh.y+wh.vy*0.2-(onLand?H*0.14/cam.zoom:0),lo,Math.max(lo,floorY(cam.x)-H*0.22/cam.zoom));cam.y=lerp(cam.y,cty,Math.min(1,dt*2.5));}
  shake=Math.max(0,shake-dt*25);
  // region
  const ri=regIdx(wh.x);if(ri!==curReg){curReg=ri;setChord(ri);}
  if(mode==='play'&&ri!==regShown&&Math.abs(wh.x-(ri>0?REGIONS[ri].x0:0))>150){regShown=ri;showRegion(ri);}
  // blowhole bubbles
  updateStreaks(dt);
- nextBlow-=dt;if(nextBlow<0&&wh.y>60&&!TW){nextBlow=rnd(1.8,3.5);const bx=wh.x+Math.cos(wh.ang)*wh.len*0.15,by=wh.y-wh.len*0.18;for(let i=0;i<3;i++)bub.push({x:bx+rnd(-6,6),y:by-i*8,r:rnd(2.5,5)*wh.len/90,vy:-rnd(30,60),life:0,ph:rnd(TAU)});}
+ nextBlow-=dt;if(nextBlow<0&&wh.y>60&&world==='whale'){nextBlow=rnd(1.8,3.5);const bx=wh.x+Math.cos(wh.ang)*wh.len*0.15,by=wh.y-wh.len*0.18;for(let i=0;i<3;i++)bub.push({x:bx+rnd(-6,6),y:by-i*8,r:rnd(2.5,5)*wh.len/90,vy:-rnd(30,60),life:0,ph:rnd(TAU)});}
  // plankton
- const R=viewR(),target=world==='turtle'?6:16+(curReg===3?4:0);
+ const R=viewR(),target=world==='salmon'&&gen===1&&stage===4?0:world!=='whale'?6:16+(curReg===3?4:0);
  for(let i=pl.length-1;i>=0;i--){const p=pl[i];if(dist(p.x,p.y,wh.x,wh.y)>R*2)pl.splice(i,1);}
  let guard=0;while(pl.length<target&&guard++<40){const [x,y]=rndWater(wh.x,wh.y,R*0.5,R*1.6);pl.push({x,y,r:rnd(7,11),ph:rnd(TAU),a:0,s:(rnd(3))|0});}
- const hx=wh.x+Math.cos(wh.ang)*wh.len*0.42,hy=wh.y+Math.sin(wh.ang)*wh.len*0.42,er=wh.len*0.17+20+(world==='turtle'?30:0);
+ const hx=wh.x+Math.cos(wh.ang)*wh.len*0.42,hy=wh.y+Math.sin(wh.ang)*wh.len*0.42,er=wh.len*0.17+20+(world!=='whale'?30:0);
  for(let i=pl.length-1;i>=0;i--){const p=pl[i];p.a=Math.min(1,p.a+dt*0.8);p.x+=Math.sin(T*0.5+p.ph)*8*dt;p.y+=Math.cos(T*0.4+p.ph)*6*dt;
   if(mode!=='play'||P)continue;const d=dist(p.x,p.y,hx,hy);
-  if((skills.wisdom||(world==='turtle'&&d<er+60))&&d<340){p.x+=(hx-p.x)/d*170*dt;p.y+=(hy-p.y)/d*170*dt;}
+  if((skills.wisdom||(world!=='whale'&&d<er+60))&&d<340){p.x+=(hx-p.x)/d*170*dt;p.y+=(hy-p.y)/d*170*dt;}
   if(d<er&&p.a>0.3){pl.splice(i,1);eat(p);}}
  // floor treasures
- if(mode==='play'&&!P){const ti=Math.floor(wh.x/420);for(let i=ti-1;i<=ti+1;i++){const F=cached('fo'+i,()=>genFloor(i));for(const t of F.tr){if(got.has(t.id))continue;if(dist(t.x,t.y,hx,hy)<34+wh.len*0.2+(world==='turtle'?25:0)||dist(t.x,t.y,wh.x,wh.y)<wh.len*0.35){got.add(t.id);treasures[t.kind]=(treasures[t.kind]||0)+1;chime();burst(t.x,t.y,18,[255,240,190]);toast(`${TRE[t.kind].e} ${TRE[t.kind].n[lang]}!`,1600);}}}}
+ if(mode==='play'&&!P){const ti=Math.floor(wh.x/420);for(let i=ti-1;i<=ti+1;i++){const F=cached('fo'+i,()=>genFloor(i));for(const t of F.tr){if(got.has(t.id))continue;if(dist(t.x,t.y,hx,hy)<34+wh.len*0.2+(world!=='whale'?25:0)||dist(t.x,t.y,wh.x,wh.y)<wh.len*0.35){got.add(t.id);treasures[t.kind]=(treasures[t.kind]||0)+1;chime();burst(t.x,t.y,18,[255,240,190]);toast(`${TRE[t.kind].e} ${TRE[t.kind].n[lang]}!`,1600);}}}}
  // fish
  const reg=REGIONS[curReg].id;
  for(let k=0;k<6&&fishS.length<4;k++)spawnSchool();
  for(let i=fishS.length-1;i>=0;i--){const s=fishS[i];const d=dist(s.x,s.y,wh.x,wh.y);if(d>2300){fishS.splice(i,1);continue;}let spd=s.sp;s.a+=Math.sin(T*0.3+s.seed)*dt*0.5;
   if(d<wh.len+170){s.a=angLerp(s.a,Math.atan2(s.y-wh.y,s.x-wh.x),dt*3);spd*=2.2;}if(s.dance>0){s.dance-=dt;s.a+=dt*3;}
-  if(world==='turtle'){if(s.y<140)s.y=140;if(floorY(s.x)<s.y+60){fishS.splice(i,1);continue;}if(floorY(s.x+Math.cos(s.a)*160)<s.y+110)s.a=angLerp(s.a,Math.cos(s.a)>0?Math.PI:0,dt*4);}
-  if(s.y<150)s.a=angLerp(s.a,Math.PI/2,dt*2);if(s.y>floorY(s.x)-120)s.a=angLerp(s.a,-Math.PI/2,dt*2);
+  if(world!=='whale'){const tp_=world==='salmon'?60:140;if(s.y<tp_)s.y=tp_;if(floorY(s.x)<s.y+(world==='salmon'?30:60)){fishS.splice(i,1);continue;}if(floorY(s.x+Math.cos(s.a)*160)<s.y+110)s.a=angLerp(s.a,Math.cos(s.a)>0?Math.PI:0,dt*4);}
+  if(s.y<(world==='salmon'?70:150))s.a=angLerp(s.a,Math.PI/2,dt*2);if(s.y>floorY(s.x)-(world==='salmon'?50:120))s.a=angLerp(s.a,-Math.PI/2,dt*2);
   s.x+=Math.cos(s.a)*spd*dt;s.y+=Math.sin(s.a)*spd*dt;}
  updateAmb(dt,reg,R);
  for(let i=bub.length-1;i>=0;i--){const b=bub[i];b.life+=dt;b.y+=b.vy*dt;b.x+=Math.sin(b.life*4+b.ph)*12*dt;if(b.life>3||b.y<0)bub.splice(i,1);}
@@ -1440,17 +1463,18 @@ function update(dt){
  updateHUD();
 }
 function eat(p){chFood++;stepEaten++;blip();burst(p.x,p.y,8,p.s===1?[255,190,220]:p.s===2?[190,255,245]:[255,240,170]);}
-function spawnSchool(){const [x,y]=rndWater(wh.x,wh.y,500,1400);if(world==='turtle'&&floorY(x)<y+200)return;const reg=REGIONS[regIdx(x)].id;const s={x,y,a:rnd(TAU),sp:rnd(50,90),col:Math.random()<0.5?'fish':'fish2',stripe:reg==='reef'&&Math.random()<0.5,fish:[],seed:rnd(100),dance:0};const n=5+(rnd(6)|0);for(let i=0;i<n;i++)s.fish.push({ox:rnd(-50,50),oy:rnd(-30,30),ph:rnd(TAU),sz:rnd(0.8,1.3)});fishS.push(s);}
+function spawnSchool(){const [x,y]=rndWater(wh.x,wh.y,500,1400);if(world!=='whale'&&floorY(x)<y+(world==='salmon'?60:200))return;const reg=REGIONS[regIdx(x)].id;const s={x,y,a:rnd(TAU),sp:rnd(50,90),col:Math.random()<0.5?'fish':'fish2',stripe:reg==='reef'&&Math.random()<0.5,fish:[],seed:rnd(100),dance:0};const n=5+(rnd(6)|0);for(let i=0;i<n;i++)s.fish.push({ox:rnd(-50,50),oy:rnd(-30,30),ph:rnd(TAU),sz:rnd(0.8,1.3)});fishS.push(s);}
 const AMBK={home:['turtleS'],reef:['manta','dolphin','turtleS'],wreck:['sharkS','jellyA'],city:['mermaid','mermaid','jellyA'],ice:['orca','seal','dolphin'],polar:['penguin','penguin','seal']};
 const MERM=[['#ff8fb8','#5fd0c0'],['#ffd35a','#8f7fe0'],['#7fd0ff','#ff8f9e'],['#c38bff','#6fd6a0']];
 function updateAmb(dt,reg,R){
  for(let i=amb.length-1;i>=0;i--)if(amb[i].dead||dist(amb[i].x,amb[i].y,wh.x,wh.y)>2700)amb.splice(i,1);
  {const cs=cur();if(world==='turtle'&&cs&&cs.k==='collect'&&(cs.item==='jellysnack'||cs.decoy)){for(let i=amb.length-1;i>=0;i--)if(amb[i].k==='jellyA')amb.splice(i,1);}}
- if(amb.length<3&&Math.random()<0.02){let k=pick((world==='turtle'?AMBT:AMBK)[reg]||['jellyA']);{const cs=cur();if(k==='jellyA'&&world==='turtle'&&cs&&cs.k==='collect'&&(cs.item==='jellysnack'||cs.decoy))k='sharkB';}const shallow=/dolphin|orca|seal|penguin|flyfish|velella/.test(k);const [x,y]=rndWater(wh.x,shallow?400:wh.y,R*0.9,R*1.5);amb.push({k,x,y:shallow?clamp(y,150,700):y,ang:rnd(TAU),sp:k==='jellyA'?20:rnd(80,140),t:rnd(10),vy:0,leap:false,c:pick(MERM)});}
+ if(amb.length<3&&Math.random()<0.02){let k=pick((world==='turtle'?AMBT:world==='salmon'?AMBS:AMBK)[reg]||['jellyA']);{const cs=cur();if(k==='jellyA'&&world==='turtle'&&cs&&cs.k==='collect'&&(cs.item==='jellysnack'||cs.decoy))k='sharkB';}const shallow=/dolphin|orca|seal|penguin|flyfish|velella|mayfly|puffin/.test(k)||world==='salmon';const [x,y]=rndWater(wh.x,shallow?400:wh.y,R*0.9,R*1.5);amb.push({k,x,y:shallow?clamp(y,150,700):y,ang:rnd(TAU),sp:k==='jellyA'?20:rnd(80,140),t:rnd(10),vy:0,leap:false,c:pick(MERM)});}
  for(const a of amb){a.t+=dt;
   if(a.leap){a.x+=Math.cos(a.ang)*a.sp*dt;a.vy+=900*dt;a.y+=a.vy*dt;a.ang=Math.atan2(a.vy,Math.cos(a.ang)*a.sp>0?a.sp:-a.sp);if(a.y>40&&a.vy>0){a.leap=false;splashSmall(a.x);a.ang=Math.cos(a.ang)>0?0.3:Math.PI-0.3;}continue;}
   if(a.k==='jellyA'){a.y-=(10+Math.sin(a.t*2)*10)*dt;continue;}
-  if(world==='turtle'&&a.y>floorY(a.x)-50){a.dead=1;continue;}
+  if(world!=='whale'&&a.k!=='mayflyA'&&a.y>floorY(a.x)-(world==='salmon'?20:50)){a.dead=1;continue;}
+  if(a.k==='mayflyA'){a.y=-5;a.x+=Math.sin(a.t)*20*dt;if(a.t>7)a.dead=1;continue;}
   if(a.k==='velellaA'){a.y=-2;a.x+=(25+curAt(a.x)*60)*dt;continue;}
   a.ang+=Math.sin(a.t*0.4+a.x*0.001)*dt*0.4;
   const d=dist(a.x,a.y,wh.x,wh.y);if(d<wh.len+130&&!/mermaid|dolphin/.test(a.k))a.ang=angLerp(a.ang,Math.atan2(a.y-wh.y,a.x-wh.x),dt*3);
@@ -1495,9 +1519,10 @@ function updateEel(e,dt){
 }
 function updateQuest(dt,P,hx,hy){
  const s=cur();if(!s||mode!=='play')return;
+ if(STEPX[s.k]&&STEPX[s.k].quest){if(!P&&(!stepBusy||s.k==='hatch'))STEPX[s.k].quest(s,dt);return;}
  if(q.item){const it=q.item;
   if(it.kind==='chest'){if(!it.open&&!P&&dist(wh.x,wh.y,it.x,it.y-20)<90+wh.len*0.4){it.open=true;focusPts([[it.x,it.y-30]],2);chime();burst(it.x,it.y-30,40,[255,230,140]);}}
-  else if(it.revealed&&!it.carried){it.rev=Math.min(1,it.rev+dt);if(!P&&dist(it.x,it.y,hx,hy)<50+wh.len*0.2+(world==='turtle'?30:0)){it.carried=true;chime();burst(it.x,it.y,20,[255,240,250]);}}
+  else if(it.revealed&&!it.carried){it.rev=Math.min(1,it.rev+dt);if(!P&&dist(it.x,it.y,hx,hy)<50+wh.len*0.2+(world!=='whale'?30:0)){it.carried=true;chime();burst(it.x,it.y,20,[255,240,250]);}}
   if(it.carried){it.x=lerp(it.x,hx+Math.cos(wh.ang+1.2)*wh.len*0.15,Math.min(1,dt*8));it.y=lerp(it.y,hy+Math.sin(wh.ang+1.2)*wh.len*0.15,Math.min(1,dt*8));}}
  if(s.k==='colors'&&!P&&q.orbs){const n=npcs[s.npc];if(!focus&&q.phase!=='done')focus={ids:[s.npc],pts:q.orbs.map(o=>[o.x,o.y]),face:s.npc};for(const o of q.orbs)o.f=Math.max(0,o.f-dt*2);
   if(q.phase==='show'){q.st+=dt;const k=Math.floor(q.st/0.9)-1;if(k>=0&&k<q.seq.length){const on=(q.st/0.9)%1<0.62;n.tint=on?CLR[q.seq[k]]:null;if(on&&q.last!==k){q.last=k;q.orbs[q.seq[k]].f=1;tone(SCALES[curReg][q.seq[k]+1],0.6,'triangle',0.07);}}else if(k>=q.seq.length){n.tint=null;q.phase='play';q.inp=0;q.cd=0;}}
@@ -1507,7 +1532,7 @@ function updateQuest(dt,P,hx,hy){
     else{thud();shake=4;toast(lang==='hu'?'Nem baj! Figyeld meg újra 👀':'No problem! Watch again 👀',1800);q.phase='wait';setTimeout(()=>{q.phase='show';q.st=0;q.last=-1;},900);}break;}}}}
  if(s.k==='net'&&!P){q.cd=Math.max(0,q.cd-dt);const t=npcs.tmp;if(t&&q.cd<=0&&wh.dash>0&&dist(wh.x,wh.y,t.x,t.y)<wh.len*0.5+80){q.k++;q.cd=0.8;shake=5;thud();burst(t.x,t.y,22,[255,250,220]);}}
  if(s.k==='collect'&&q.decoys&&!P)for(const d of q.decoys){if(!d.warned&&dist(d.x,d.y,wh.x,wh.y)<wh.len*0.4+40){d.warned=1;toast(lang==='hu'?'Ez igazi medúza, azt hagyd! 🪼':'That’s a real jellyfish, leave it! 🪼',2200);}}
- if(s.k==='collect'&&!P)for(const it of (q.items||[])){if(it.got)continue;if(dist(it.x,it.y,hx,hy)<44+wh.len*0.2+(world==='turtle'?30:0)||dist(it.x,it.y,wh.x,wh.y)<wh.len*0.35){it.got=true;chime();burst(it.x,it.y,16,[255,240,190]);if(TRE[it.kind])treasures[it.kind]=(treasures[it.kind]||0)+1;}}
+ if(s.k==='collect'&&!P)for(const it of (q.items||[])){if(it.got)continue;if(dist(it.x,it.y,hx,hy)<44+wh.len*0.2+(world!=='whale'?30:0)||dist(it.x,it.y,wh.x,wh.y)<wh.len*0.35){it.got=true;chime();burst(it.x,it.y,16,[255,240,190]);if(TRE[it.kind])treasures[it.kind]=(treasures[it.kind]||0)+1;}}
  if(s.k==='bubbles'){const o=npcs[s.npc];for(const b of (q.items||[])){if(b.got)continue;b.ph+=dt;if(o){const ddx=o.x-b.x,ddy=o.y-b.y,d=Math.hypot(ddx,ddy);if(d>500){b.vx+=ddx/d*60*dt;b.vy+=ddy/d*60*dt;}}
   const dw=dist(b.x,b.y,wh.x,wh.y);if(dw<260){b.vx+=(b.x-wh.x)/dw*70*dt;b.vy+=(b.y-wh.y)/dw*70*dt;}const sp=Math.hypot(b.vx,b.vy);if(sp>110){b.vx*=110/sp;b.vy*=110/sp;}
   b.x+=b.vx*dt;b.y=clamp(b.y+b.vy*dt,120,floorY(b.x)-80);if(!P&&(dist(b.x,b.y,hx,hy)<wh.len*0.22+b.r||dw<wh.len*0.3+b.r)){b.got=true;pop();burst(b.x,b.y,14,[220,245,255]);}}}
@@ -1521,6 +1546,7 @@ function drawSky(sy0){
  if(sy0<=0)return;
  const g=X.createLinearGradient(0,0,0,sy0);g.addColorStop(0,rgb(pal.sky1));g.addColorStop(1,rgb(pal.sky2));X.fillStyle=g;X.fillRect(0,0,W,sy0+2);
  if(world==='turtle'){drawSkyT(sy0);return;}
+ if(world==='salmon'){drawSkyS(sy0);return;}
  const cold=clamp((-2300-cam.x)/1200,0,1),polar=clamp((-8200-cam.x)/1200,0,1);
  if(polar>0){for(const s of skyStars){X.fillStyle=`rgba(255,255,240,${polar*(0.5+0.5*Math.sin(T*2+s.ph))})`;X.beginPath();X.arc(s.x*W,s.y*sy0*0.85,s.r,0,TAU);X.fill();}
   X.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const ag=X.createLinearGradient(0,sy0*0.05,0,sy0*0.75);ag.addColorStop(0,`rgba(120,255,180,0)`);ag.addColorStop(0.5,`rgba(${k===1?'190,120,255':'110,255,190'},${0.28*polar})`);ag.addColorStop(1,'rgba(120,255,180,0)');X.fillStyle=ag;X.beginPath();
@@ -1578,6 +1604,7 @@ function drawSurface(sy0){
 }
 function drawItemQ(){
  const s=cur();if(!s)return;
+ if(STEPX[s.k]){if(STEPX[s.k].draw)STEPX[s.k].draw(s);return;}
  if(q.ax!==undefined&&((q.item&&!q.item.revealed&&q.item.kind!=='chest')||(s.k==='findnpc'&&npcs[s.npc].hidden))){X.save();X.setLineDash([14,12]);X.lineDashOffset=-T*20;X.strokeStyle='rgba(255,255,255,0.6)';X.lineWidth=4/cam.zoom;X.beginPath();X.arc(q.ax,q.ay,q.ar,0,TAU);X.stroke();X.restore();}
  if(q.item){const it=q.item;if(it.kind==='chest')drawChest(X,it.x,it.y,it.open);else if(it.carried)drawTreasure(X,it.kind,it.x,it.y,0.8);else if(it.revealed)drawTreasure(X,it.kind,it.x,it.y,0.6+it.rev*0.9);}
  if(s.k==='collect')for(const it of (q.items||[]))if(!it.got)drawTreasure(X,it.kind,it.x,it.y,1.5);
@@ -1605,7 +1632,7 @@ function drawNpc(id){
  if(n.follow&&(k==='squid'||k==='seal'||k==='bear'||k==='penguin'||k==='turtle'||k==='octopus'||k==='manatee'||k==='glasseel'||k==='frogfish'||k==='manta'))X.rotate(clamp(n.vy/400,-0.5,0.5)*n.face);
  X.scale(n.face,1);const s=n.s*(id==='fanni'&&gen===2?1.4:1);
  switch(k){case 'turtle':drawTurtle(X,n.t,s,TPAL[c.pal]);break;
-  case 'pelican':drawPelican(X,n.t,s);break;case 'flyfish':drawFlyfish(X,n.t,s);break;case 'manowar':drawManowar(X,n.t,s);break;case 'mahi':drawMahi(X,n.t,s);break;case 'frogfish':drawFrogfish(X,n.t,s);break;case 'glasseel':drawGlassEel(X,n.t,s,c.many);break;case 'sunfish':drawSunfish(X,n.t,s);break;case 'velella':drawVelella(X,n.t,s);break;case 'parrot':drawParrot(X,n.t,s);break;case 'manatee':drawManatee(X,n.t,s);break;case 'manta':drawManta(X,n.t,s);break;case 'puffer':drawPuffer(X,n.t,s,n.puff);break;case 'seahorse':drawSeahorse(X,n.t,s,!!flags.pearlBack);break;case 'octopus':drawOctopus(X,n.t,s);break;
+  case 'pelican':drawPelican(X,n.t,s);break;case 'salmon':drawSalmon(X,n.t*3,s,'spawn');break;case 'mussel':drawMussel(X,n.t,s);break;case 'dipper':drawDipper(X,n.t,s);break;case 'otter':drawOtter(X,n.t,s);break;case 'beaver':drawBeaver(X,n.t,s);break;case 'lumpfish':drawLumpfish(X,n.t,s);break;case 'herring':drawHerring(X,n.t,s,c.many);break;case 'puffin':drawPuffin(X,n.t,s);break;case 'gshark':drawGshark(X,n.t,s);break;case 'flyfish':drawFlyfish(X,n.t,s);break;case 'manowar':drawManowar(X,n.t,s);break;case 'mahi':drawMahi(X,n.t,s);break;case 'frogfish':drawFrogfish(X,n.t,s);break;case 'glasseel':drawGlassEel(X,n.t,s,c.many);break;case 'sunfish':drawSunfish(X,n.t,s);break;case 'velella':drawVelella(X,n.t,s);break;case 'parrot':drawParrot(X,n.t,s);break;case 'manatee':drawManatee(X,n.t,s);break;case 'manta':drawManta(X,n.t,s);break;case 'puffer':drawPuffer(X,n.t,s,n.puff);break;case 'seahorse':drawSeahorse(X,n.t,s,!!flags.pearlBack);break;case 'octopus':drawOctopus(X,n.t,s);break;
   case 'crab':drawCrab(X,n.t,s,c.pal==='ghost');break;case 'shark':drawShark(X,n.t,s,world==='turtle'||!!flags.csabaFriend||gen===2,c.pal==='blue');break;case 'mermaid':drawMermaid(X,n.t,s,'#ff8fb8','#5fd0c0');break;case 'squid':drawSquid(X,n.t,s,n.tint);break;
   case 'dragon':drawDragon(X,n.t,s);break;case 'jelly':drawJelly(X,n.t,s);break;case 'seal':drawSeal(X,n.t,s,{});break;case 'walrus':drawSeal(X,n.t,s,{walrus:1});break;case 'penguin':drawPenguin(X,n.t,s);if(flags.eggSaved&&gen===2){X.save();X.translate(34,14);drawPenguin(X,n.t+1,0.45);X.restore();}else if(id==='pipi'&&!flags.eggSaved&&gen===1&&(cur()||{}).k!=='find'){}break;case 'bear':drawBear(X,n.t,s);break;}
  X.restore();
@@ -1615,6 +1642,7 @@ function drawMarker(x,y,txt){const b=Math.sin(T*4)*5;X.save();X.translate(x,y+b)
 function getTarget(){
  const s=cur();if(!s||mode!=='play')return null;
  if(wh.air<0.22&&wh.y>60)return{x:wh.x,y:-10,icon:'⬆'};
+ if(STEPX[s.k]&&STEPX[s.k].target)return STEPX[s.k].target(s);
  const N=id=>{const n=npcs[id];return n?{x:n.x,y:isSurf(id)?-20:n.y,icon:'!'}:null;};
  switch(s.k){
   case 'meet':case 'talk':return N(s.npc);
@@ -1666,10 +1694,11 @@ function render(){
  const sx=shake?rnd(-shake,shake):0,sy=shake?rnd(-shake,shake):0;
  X.setTransform(DPR*z,0,0,DPR*z,DPR*(W/2-cam.x*z+sx),DPR*(H/2-cam.y*z+sy));
  drawFloor();
+ drawFalls();
  drawStreaks();
  drawCrawlers();
  for(const f of floesNear(cam.x-W/2/z,cam.x+W/2/z))drawFloe(X,f);
- for(const p of pl){if(world==='turtle'){X.globalAlpha=p.a;drawFood(X,p);continue;}const tw=0.8+0.2*Math.sin(T*3+p.ph),s=p.r*4.2*tw;X.globalAlpha=p.a;X.drawImage(SPR[p.s],p.x-s,p.y-s,s*2,s*2);}X.globalAlpha=1;
+ for(const p of pl){if(world!=='whale'){X.globalAlpha=p.a;drawFood(X,p);continue;}const tw=0.8+0.2*Math.sin(T*3+p.ph),s=p.r*4.2*tw;X.globalAlpha=p.a;X.drawImage(SPR[p.s],p.x-s,p.y-s,s*2,s*2);}X.globalAlpha=1;
  for(const s of fishS){const col=rgb(pal[s.col]),colD=rgb(shade(pal[s.col],-0.2));for(const f of s.fish){X.save();X.translate(s.x+f.ox+Math.sin(T*1.5+f.ph)*6,s.y+f.oy+Math.cos(T*1.3+f.ph)*4);X.rotate(s.a);if(Math.cos(s.a)<0)X.scale(1,-1);drawFishOne(X,s.stripe?'#ff8a4c':col,colD,f.sz,T*10+f.ph,s.stripe);X.restore();}}
  for(const a of amb)drawAmb(a);
  drawItemQ();
@@ -1706,6 +1735,9 @@ function drawAmb(a){
   case 'glasseelA':X.translate(a.x,a.y);X.scale(Math.cos(a.ang)<0?-1:1,1);drawGlassEel(X,a.t,1.2,1);break;
   case 'velellaA':X.translate(a.x,a.y);drawVelella(X,a.t,1);break;
   case 'parrotA':X.translate(a.x,a.y);X.scale(Math.cos(a.ang)<0?-1:1,1);drawParrot(X,a.t,0.9);break;
+  case 'mayflyA':X.translate(a.x,a.y);drawMayfly(X,a.t,1.1);break;
+  case 'troutA':X.translate(a.x,a.y);X.rotate(a.ang);if(Math.cos(a.ang)<0)X.scale(1,-1);drawSalmon(X,a.t*3,0.42,'parr');break;
+  case 'puffinA':X.translate(a.x,a.y);X.rotate(a.ang);if(Math.cos(a.ang)<0)X.scale(1,-1);X.rotate(-0.3);drawPuffin(X,a.t*3,0.7);break;
   case 'sharkB':X.translate(a.x,a.y);X.scale(Math.cos(a.ang)<0?-1:1,1);drawShark(X,a.t,0.9,true,true);break;
  }
  X.restore();
@@ -1717,6 +1749,7 @@ function goalText(){
  const s=cur();if(!s||mode!=='play')return'';
  if(wh.air<0.22&&wh.y>60)return'!'+UI.air[lang];
  const G=s.goal?tx(s.goal):'';
+ if(STEPX[s.k]&&STEPX[s.k].goal)return STEPX[s.k].goal(s,G);
  switch(s.k){
   case 'eat':return`${G||UIW('eatG')} (${Math.min(stepEaten,s.n)}/${s.n})`;
   case 'breathe':return UI.breatheG[lang];
@@ -1803,13 +1836,13 @@ document.querySelectorAll('#langPick button,#setIn [data-l]').forEach(b=>b.addEv
 document.querySelectorAll('#hud button,#title button,#book button,#settings button,#names button,#quit button').forEach(b=>b.addEventListener('pointerdown',e=>e.stopPropagation()));
 function openNames(){
  namesOpen=true;const box=$('#names'),grid=box.querySelector('.grid');$('#namesTtl').textContent=UIW('namesQ');grid.innerHTML='';speak(UIW('namesQ'),'narr');
- (world==='turtle'?['Pötty','Kavics','Hullám','Kagyló','Fürge','Bogyó']:['Bubu','Csillag','Kópé','Pötyi','Buborék','Morzsa']).forEach(nmv=>{const b=document.createElement('button');b.className='pill';b.style.minWidth='0';b.textContent=nmv;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>chooseName(nmv));grid.appendChild(b);});
+ (world==='salmon'?['Ezüst','Pötty','Fürge','Kavics','Csobbi','Szikra']:world==='turtle'?['Pötty','Kavics','Hullám','Kagyló','Fürge','Bogyó']:['Bubu','Csillag','Kópé','Pötyi','Buborék','Morzsa']).forEach(nmv=>{const b=document.createElement('button');b.className='pill';b.style.minWidth='0';b.textContent=nmv;b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',()=>chooseName(nmv));grid.appendChild(b);});
  box.classList.remove('hidden');
 }
 function chooseName(n){
  namesOpen=false;$('#names').classList.add('hidden');
- if(world==='turtle'){heroName=n;gen=2;skills={song:true,dash:true,wisdom:false};initNpcs();wh.x=-950;wh.y=floorY(-950)-10;wh.vx=wh.vy=0;cam.x=wh.x;cam.y=wh.y;stage=0;wh.len=wh.lenT=LEN[0];wh.air=1;pl=[];amb=[];fishS=[];burst(wh.x,wh.y-20,40,[255,240,200]);chime();updateSkillsUI();
-  toast(lang==='hu'?`Üdv a világon, ${n}! 🐢`:`Welcome to the world, ${n}! 🐢`,3500);setTimeout(next,1500);return;}
+ if(world!=='whale'){const sx=world==='salmon'?300:-950;heroName=n;gen=2;skills={song:true,dash:true,wisdom:false};initNpcs();wh.x=sx;wh.y=world==='salmon'?floorY(sx)-40:floorY(sx)-10;wh.vx=wh.vy=0;cam.x=wh.x;cam.y=wh.y;stage=0;wh.len=wh.lenT=LEN[0];wh.air=1;pl=[];amb=[];fishS=[];burst(wh.x,wh.y-20,40,[255,240,200]);chime();updateSkillsUI();
+  toast(lang==='hu'?`Üdv a világon, ${n}! ${world==='salmon'?'🐟':'🐢'}`:`Welcome to the world, ${n}! ${world==='salmon'?'🐟':'🐢'}`,3500);setTimeout(next,1500);return;}
  const oldX=wh.x,oldY=wh.y;heroName=n;gen=2;skills={song:false,dash:false,wisdom:false};flags.miraJoined=false;
  initNpcs();npcs.lumi.x=oldX;npcs.lumi.y=oldY;npcs.mira.x=oldX+120;npcs.mira.y=oldY+60;
  wh.len=wh.lenT=LEN[0];wh.x=oldX-60;wh.y=oldY+120;wh.air=1;burst(wh.x,wh.y,50,[255,235,245]);chime();updateSkillsUI();
@@ -1845,16 +1878,16 @@ const SURFY={pelican:10,manowar:3,velella:2};
 Object.assign(STANDY,{crab:14});
 Object.assign(NPCR,{pelican:80,flyfish:80,manowar:80,mahi:80,frogfish:85,glasseel:85,sunfish:90,sperm:150,velella:60,parrot:70,manatee:90,manta:90});
 function heroTPal(){return stage===0?TPAL.hatch:TPAL.logger;}
-function bandF(y){return clamp((y-180)/120,0,1)*clamp((760-y)/120,0,1);}
+function bandF(y){if(world==='salmon')return clamp((y-10)/50,0,1);return clamp((y-180)/120,0,1)*clamp((760-y)/120,0,1);}
 function blendNum(x,key,def){const i=regIdx(x),r=REGIONS[i],B=700,v=r[key]??def;
  if(i>0&&x<r.x0+B){const t=clamp(0.5-0.5*(x-r.x0)/B,0,0.5);return lerp(v,REGIONS[i-1][key]??def,t);}
  if(i<REGIONS.length-1&&x>r.x1-B){const t=clamp(0.5-0.5*(r.x1-x)/B,0,0.5);return lerp(v,REGIONS[i+1][key]??def,t);}
  return v;}
 function depthAt(x){return blendNum(x,'depth',FLOOR);}
-function curAt(x){return world==='turtle'?blendNum(x,'cur',0):0;}
+function curAt(x){return world!=='whale'?blendNum(x,'cur',0):0;}
 function skyAt(x,k){return k==='storm'&&flags.stormOver?0:blendNum(x,k,0);}
 const TUI={spout:L('Hah! Friss levegő!','Ahh! Fresh air!'),edge:L('Erre nincs tovább, fordulj vissza!','Nothing more this way, turn back!'),namesQ:L('Kikeltek Toti kicsinyei! Hogy hívják a legbátrabbat?','Toti’s babies have hatched! What is the bravest one called?'),singHere:L('Itt van valahol! Használd az érzékedet! 🧭','It’s somewhere here! Use your sense! 🧭'),findG:L('Keresd meg! Kövesd a nyilat, és használd a 🧭-t','Find it! Follow the arrow and use 🧭'),eatG:L('Egyél rákocskát és kis medúzát!','Eat little shrimp and baby jellyfish!')};
-function UIW(k){return((world==='turtle'&&TUI[k])||UI[k])[lang];}
+function UIW(k){return((world==='turtle'&&TUI[k])||(world==='salmon'&&typeof SUI!=='undefined'&&SUI[k])||UI[k])[lang];}
 const TSK={song:L('Új képesség: Mágneses érzék 🧭<br>Megmutatja, ami rejtve van','New skill: Magnetic sense 🧭<br>It shows what is hidden'),dash:L('Új képesség: Erős evezés 💨','New skill: Power paddle 💨'),wisdom:L('Új képesség: Tapasztalat ✨<br>A falatok maguktól hozzád úsznak','New skill: Experience ✨<br>Snacks swim to you')};
 const WNAME={whale:L('Lumi, a bálna','Lumi the Whale'),turtle:L('Toti, a teknős','Toti the Turtle')};
 const WSUB={whale:L('Egy bálnacsalád kalandjai a nagy kék tengerben','A whale family’s adventures in the big blue sea'),turtle:L('Egy kis teknős nagy utazása a Golf-áramlattal','A little turtle’s great journey on the Gulf Stream')};
@@ -2105,7 +2138,7 @@ function drawSargMat(g,w,seed,t){const r=mulberry32(seed);const n=Math.max(5,w/2
    g.fillStyle=fc('#efc864');g.beginPath();g.arc(px-sd*4,py+3,2.4,0,TAU);g.fill();}
   g.fillStyle=fc('#d6a43a');g.beginPath();g.ellipse(x,-1,13,4,0,0,TAU);g.fill();}}
 function drawTurtleHero(){X.save();X.translate(wh.x,wh.y);X.rotate(wh.ang);if(Math.cos(wh.ang)<0)X.scale(1,-1);const s=wh.len/100;X.translate(-8*s,0);drawTurtle(X,wh.ph*0.5,s,heroTPal());X.restore();}
-function drawHero(){if(world==='turtle')drawTurtleHero();else drawWhale(X,wh.x,wh.y,wh.ang,wh.len,wh.ph,heroCols(),{blink:wh.blink>0,elder:gen===1&&stage>=3?(stage-2)/2:0});}
+function drawHero(){if(world==='salmon')drawSalmonHero();else if(world==='turtle')drawTurtleHero();else drawWhale(X,wh.x,wh.y,wh.ang,wh.len,wh.ph,heroCols(),{blink:wh.blink>0,elder:gen===1&&stage>=3?(stage-2)/2:0});}
 function senseSnd(){if(!AC)return;const sc=SCALES[curReg];[0,2,4,2,4].forEach((k,i)=>tone(sc[k]*2,0.7,'sine',0.05,0.01,i*0.09));}
 
 /* ---------- props ---------- */
@@ -2149,18 +2182,18 @@ let streaks=[];
 function setWorld(w){
  world=w;const o=WORLDS[w];REGIONS=o.REGIONS;PALS=o.PALS;LEN=o.LEN;STAGES=o.STAGES;S=o.S;CH=o.CH;FIXED_FLOES=o.FIXED_FLOES;XMIN=o.XMIN;XMAX=o.XMAX;CHORDS=o.CHORDS;SCALES=o.SCALES;FREE_GIVERS=o.FREE;
  RID={};REGIONS.forEach((r,i)=>RID[r.id]=i);palsNow.c=null;tileCache.clear();amb=[];fishS=[];pl=[];streaks=[];
- if(w==='turtle'){wh.x=2600;wh.y=450;}else{wh.x=0;wh.y=600;}cam.x=wh.x;cam.y=wh.y;wh.vx=wh.vy=0;
+ if(w==='turtle'){wh.x=2600;wh.y=450;}else if(w==='salmon'){wh.x=3600;wh.y=220;}else{wh.x=0;wh.y=600;}cam.x=wh.x;cam.y=wh.y;wh.vx=wh.vy=0;
  curReg=regIdx(wh.x);pal=JSON.parse(JSON.stringify(PALS[curReg]));if(AC)setChord(curReg);
- const sb=$('#sSong');if(sb&&sb.childNodes[0])sb.childNodes[0].nodeValue=w==='turtle'?'🧭':'🎵';
+ const sb=$('#sSong');if(sb&&sb.childNodes[0])sb.childNodes[0].nodeValue=w==='turtle'?'🧭':w==='salmon'?'👃':'🎵';const am=$('#air');if(am)am.style.display=w==='salmon'?'none':'';
 }
 function updateStreaks(dt){
- if(world!=='turtle')return;const vw=W/2/cam.zoom+200;
- while(streaks.length<50)streaks.push({x:cam.x+rnd(-vw,vw),y:rnd(190,750),l:rnd(30,90),k:rnd(0.6,1.4)});
- for(const s of streaks){s.x+=(curAt(s.x)*380+20)*s.k*dt;if(s.x>cam.x+vw||s.x<cam.x-vw*2){s.x=Math.abs(s.x-cam.x)>vw*3?cam.x+rnd(-vw,vw):cam.x-vw-rnd(0,vw);s.y=rnd(190,750);}}
+ if(world==='whale')return;const Y0=world==='salmon'?30:190,Y1=world==='salmon'?Math.max(80,floorY(cam.x)-30):750;const vw=W/2/cam.zoom+200;
+ while(streaks.length<50)streaks.push({x:cam.x+rnd(-vw,vw),y:rnd(Y0,Y1),l:rnd(30,90),k:rnd(0.6,1.4)});
+ for(const s of streaks){s.x+=(curAt(s.x)*380+20)*s.k*dt;if(s.x>cam.x+vw||s.x<cam.x-vw*2){s.x=Math.abs(s.x-cam.x)>vw*3?cam.x+rnd(-vw,vw):cam.x-vw-rnd(0,vw);s.y=rnd(Y0,Y1);}}
 }
 function drawStreaks(){
- if(world!=='turtle')return;const cf=curAt(cam.x);if(cf<0.08)return;const z=cam.zoom,x0=cam.x-W/2/z,x1=cam.x+W/2/z;
- const gb=X.createLinearGradient(0,180,0,760);gb.addColorStop(0,'rgba(255,255,255,0)');gb.addColorStop(0.5,`rgba(255,255,255,${0.06*cf})`);gb.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=gb;X.fillRect(x0,180,x1-x0,580);
+ if(world==='whale')return;const cf=curAt(cam.x);if(cf<0.08)return;const z=cam.zoom,x0=cam.x-W/2/z,x1=cam.x+W/2/z;
+ const gb=X.createLinearGradient(0,180,0,760);gb.addColorStop(0,'rgba(255,255,255,0)');gb.addColorStop(0.5,`rgba(255,255,255,${0.06*cf})`);gb.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=gb;if(world!=='salmon')X.fillRect(x0,180,x1-x0,580);
  X.strokeStyle=`rgba(255,255,255,${0.15+0.3*cf})`;X.lineWidth=3/z;X.lineCap='round';X.beginPath();
  for(const s of streaks){const c=curAt(s.x);if(c<0.08)continue;const l=s.l*(0.5+c);X.moveTo(s.x,s.y);X.lineTo(s.x-l,s.y+Math.sin(T+s.y)*3);}X.stroke();
 }
@@ -2170,12 +2203,12 @@ function showWorldActions(){
 }
 function pickWorld(w){initAudio();setWorld(w);initNpcs();showWorldActions();}
 
-const TITLE0=L('Tengeri mesék','Ocean Tales'),SUB0=L('Kivel indulsz útnak?','Who will you travel with?'),BACK0=L('◀ Másik mese','◀ Other story');
+const TITLE0=L('Kék utazások','Blue Journeys'),SUB0=L('Kivel indulsz útnak?','Who will you travel with?'),BACK0=L('◀ Másik mese','◀ Other story');
 const TTHANKS=[L('Köszönöm! Igazi hős vagy!','Thank you! You’re a real hero!'),L('Hurrá! Tudtam, hogy számíthatok rád!','Hooray! I knew I could count on you!'),L('Ez csodás! Fogadd el ezt a kis ajándékot!','Wonderful! Please take this little gift!'),L('Te vagy a tenger legkedvesebb teknőse!','You’re the kindest turtle in the sea!')];
-function freeStage(){return world==='turtle'&&gen===2?Math.min(3,Math.floor(freeCount/2)):3;}
+function freeStage(){return world!=='whale'&&gen===2?Math.min(3,Math.floor(freeCount/2)):3;}
 
 
-function drawFood(g,p){const x=p.x+Math.sin(T*0.9+p.ph)*4,y=p.y+Math.cos(T*0.7+p.ph)*3;g.save();g.translate(x,y);
+function drawFood(g,p){if(world==='salmon'){drawFoodS(g,p);return;}const x=p.x+Math.sin(T*0.9+p.ph)*4,y=p.y+Math.cos(T*0.7+p.ph)*3;g.save();g.translate(x,y);
  const hg=g.createRadialGradient(0,0,2,0,0,26);hg.addColorStop(0,'rgba(255,250,230,.35)');hg.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=hg;g.beginPath();g.arc(0,0,26,0,TAU);g.fill();
  g.scale(Math.cos(p.ph)>0?1:-1,1);
  if(p.s===1){g.restore();g.save();g.translate(x,y);drawJelly(g,T+p.ph,0.22,'#d8c8ff');}
@@ -2301,8 +2334,406 @@ function startFreeT(fg,ft){
  FQ=Q;fqi=0;startStep();
 }
 
+/* ================= SALMON WORLD: Lazi's river journey (Atlantic salmon, Norway → North Atlantic) ================= */
+const S_REGIONS=[
+ {id:'gravel',x0:-99999,x1:1300,name:L('Hegyi patak','Mountain Stream'),icon:'⛰️',cx:400,depth:300,cur:0.12,forest:1},
+ {id:'river',x0:1300,x1:6400,name:L('A folyó','The River'),icon:'🌲',cx:3800,depth:470,cur:0.3,forest:1},
+ {id:'fjord',x0:6400,x1:11000,name:L('Norvég fjord','Norwegian Fjord'),icon:'🏔️',cx:8700,depth:1300,cur:0.12,fjord:1},
+ {id:'sea',x0:11000,x1:15200,name:L('Norvég-tenger','The Norwegian Sea'),icon:'🌊',cx:13100,depth:2300,cur:0},
+ {id:'faroe',x0:15200,x1:19200,name:L('Feröer-szigetek','The Faroe Islands'),icon:'🐧',cx:17200,depth:1900,cur:0,isle:1},
+ {id:'north',x0:19200,x1:99999,name:L('Grönland vizei','Greenland Waters'),icon:'🧊',cx:21400,depth:2200,cur:0,night:1,aurora:1}
+];
+const S_PALS=[
+ {top:'#c4f0e0',bot:'#3f8a86',sky1:'#ffc4a4',sky2:'#fff0d6',ray:'#fff8e0',r1:'#e8e0d0',r2:'#c0b498',r3:'#8a7a60',rk1:'#9cb8a8',rk2:'#5f7f74',kelp:'#6fae6a',coral:'#ffcf8a',fog:'#8fc8bf',sand:'#cdbf9e',fish:'#c8b07a',fish2:'#a8d8c8'},
+ {top:'#a8e6d6',bot:'#2f6f78',sky1:'#8fcdf0',sky2:'#e8f6ff',ray:'#f8fff0',r1:'#e0e6dc',r2:'#b4b49a',r3:'#7a7a62',rk1:'#8faa9c',rk2:'#4f6f68',kelp:'#5fa06a',coral:'#ffcf8a',fog:'#7cbcb4',sand:'#c2b48e',fish:'#b8a070',fish2:'#9fd0c0'},
+ {top:'#7fc4d8',bot:'#163f62',sky1:'#9ccdec',sky2:'#e6f2f8',ray:'#f2fbff',r1:'#dde6ee',r2:'#a8b8c4',r3:'#6a7a88',rk1:'#5f8296',rk2:'#2c4a5e',kelp:'#6a9a5a',coral:'#ffb0a0',fog:'#4f86a6',sand:'#9aa4a8',fish:'#c8d8e8',fish2:'#a8c8e0'},
+ {top:'#6fb8de',bot:'#0f2f5e',sky1:'#8cc4ea',sky2:'#e4f0fa',ray:'#f0f8ff',r1:'#dde6ee',r2:'#a8b8c8',r3:'#6a7a90',rk1:'#4f7aa0',rk2:'#203e66',kelp:'#4f8a8a',coral:'#ffb8a8',fog:'#3f74a4',sand:'#a8b4c0',fish:'#d8e4f0',fish2:'#b8d0e8'},
+ {top:'#78c2d8',bot:'#123a5e',sky1:'#a6cfe6',sky2:'#f2f2e8',ray:'#f4fbff',r1:'#dde6ee',r2:'#a8b4bc',r3:'#6a7884',rk1:'#5a7a8a',rk2:'#2a4456',kelp:'#5a9a6a',coral:'#ffb8a8',fog:'#4c80a0',sand:'#8f9a9a',fish:'#e0e8f0',fish2:'#c0d8e8'},
+ {top:'#5a8ab8',bot:'#0c1c40',sky1:'#0f1838',sky2:'#3a4a7a',ray:'#d0e0ff',r1:'#e4ecf8',r2:'#b8c4dc',r3:'#7a88a8',rk1:'#6a84b0',rk2:'#2a3c66',kelp:'#4f7088',coral:'#c8f0e6',fog:'#3a5884',sand:'#c8d4e4',fish:'#d8e8ff',fish2:'#a8f0e6'}
+].map(p=>{const o={};for(const k in p)o[k]=hex(p[k]);return o;});
+const S_LEN=[34,50,72,96,112,118];
+const S_STAGES=[L('Kis lazacivadék','Baby salmon'),L('Lazacgyerek','Young salmon'),L('Ezüstös fiatal lazac','Silver young salmon'),L('Tengeri lazac','Sea salmon'),L('Lazacmama','Salmon mama')];
+const S_CHORDS=[[146.83,220,293.66,369.99],[130.81,196,261.63,329.63],[110,164.81,220,277.18],[98,146.83,196,246.94],[110,164.81,220,261.63],[123.47,185,246.94,293.66]];
+const S_SCALES=[[587.33,659.25,739.99,880,987.77],[523.25,587.33,659.25,783.99,880],[440,493.88,554.37,659.25,739.99],[392,440,493.88,587.33,659.25],[440,523.25,587.33,659.25,783.99],[493.88,554.37,659.25,739.99,880]];
+const FALLS=[2400,4800];
+const S_CH={
+ gyongyi:{kind:'mussel',hx:420,hy:'floor',s:1.3},
+ rudi:{kind:'dipper',hx:1750,hy:'floor',s:1.3},
+ vanda:{kind:'otter',hx:3500,hy:230,s:1.25},
+ huba:{kind:'beaver',hx:5700,hy:190,s:1.2},
+ csongi:{kind:'lumpfish',hx:7300,hy:'floor',s:1.4},
+ hanna:{kind:'herring',hx:12600,hy:650,s:1.3,many:1},
+ lujza:{kind:'puffin',hx:16300,hy:'surf',s:1.4},
+ gedeon:{kind:'gshark',hx:21000,hy:1500,s:2.2},
+ lazi:{kind:'salmon',hx:620,hy:200,s:1.15},
+ tmp:{kind:'salmon',hx:0,hy:0,s:0.6}
+};
+Object.assign(SURFY,{puffin:9});
+Object.assign(NPCR,{mussel:80,dipper:80,otter:90,beaver:90,lumpfish:85,herring:110,puffin:80,gshark:150,salmon:90});
+Object.assign(NAMES,{gyongyi:L('Gyöngyi, a gyöngykagyló','Gyöngyi the Pearl Mussel'),rudi:L('Rudi, a vízirigó','Rudi the Dipper'),vanda:L('Vanda, a vidra','Vanda the Otter'),huba:L('Huba, a hód','Huba the Beaver'),csongi:L('Csongi, a csonkahal','Csongi the Lumpfish'),hanna:L('Hanna, a hering','Hanna the Herring'),lujza:L('Lujza, a lunda','Lujza the Puffin'),gedeon:L('Gedeon, a grönlandi cápa','Gideon the Greenland Shark'),lazi:L('Lazi mama','Mama Lazi')});
+Object.assign(VSTYLE,{gyongyi:[0.85,0.85],rudi:[1.5,1.15],vanda:[1.3,1.08],huba:[0.8,0.9],csongi:[1.35,1],hanna:[1.25,1.05],lujza:[1.45,1.1],gedeon:[0.5,0.75],lazi:[1,0.9]});
+const AMBS={gravel:['mayflyA'],river:['mayflyA','troutA','troutA'],fjord:['jellyA','seal','troutA'],sea:['jellyA','puffinA','dolphin'],faroe:['puffinA','puffinA','seal'],north:['seal','orca','jellyA']};
+const SUI={singHere:L('Itt van valahol! Szagold meg! 👃','It’s somewhere here! Smell it! 👃'),eatG:L('Egyél apró lárvákat és rákocskákat!','Eat tiny larvae and shrimp!'),namesQ:L('Kikeltek Lazi kicsinyei! Hogy hívják a legbátrabbat?','Lazi’s babies have hatched! What is the bravest one called?'),edge:L('Erre nincs tovább, fordulj vissza!','Nothing more this way, turn back!')};
+const SSK={dash:L('Új képesség: Farokcsapás 💨','New skill: Tail flick 💨'),song:L('Új képesség: Szaglás 👃<br>Megérzed az illatokat a vízben','New skill: Smell 👃<br>You can smell scents in the water'),wisdom:L('Új képesség: Tapasztalat ✨<br>Az ennivaló magától hozzád úszik','New skill: Experience ✨<br>Food swims to you on its own')};
+Object.assign(WNAME,{salmon:L('Lazi, a lazac','Lazi the Salmon')});
+Object.assign(WSUB,{salmon:L('Egy kis lazac nagy útja a hegyi pataktól a tengerig és vissza','A little salmon’s great journey from a mountain stream to the sea and back')});
+Object.assign(CARDS,{
+ s0:{num:L('Első fejezet','Chapter One'),ttl:L('Kikelés a kavicsok között','Hatching Among the Pebbles'),sub:L('Egy hideg norvég hegyi patakban tavasz van. A kavicsok alatt valami mozog.','It’s spring in a cold Norwegian mountain stream. Something is moving under the pebbles.')},
+ s1:{num:L('Második fejezet','Chapter Two'),ttl:L('A folyó gyermeke','Child of the River'),sub:L('Lazi felnő a folyóban, a vízirigó, a vidra és a hód között.','Lazi grows up in the river, among the dipper, the otter and the beaver.')},
+ s2:{num:L('Harmadik fejezet','Chapter Three'),ttl:L('Ezüstbe öltözve','Dressed in Silver'),sub:L('Lazi ezüstös lett, és a fjordon át a tenger felé úszik.','Lazi has turned silver and swims through the fjord toward the sea.')},
+ s3:{num:L('Negyedik fejezet','Chapter Four'),ttl:L('A nagy északi tenger','The Great Northern Sea'),sub:L('Heringrajok, lundák és a sarki fény a messzi északon.','Herring schools, puffins and the northern lights in the far north.')},
+ s4:{num:L('Utolsó fejezet','Final Chapter'),ttl:L('Az orrom után haza','Following My Nose Home'),sub:L('Az otthon illata visszahívja Lazit a patakba, ahol kikelt.','The smell of home calls Lazi back to the stream where it hatched.')},
+ sfree:{num:L('Új kör','A New Circle'),ttl:L('{name} nagy útja','{name}’s Great Journey'),sub:L('A nagy utazás újra kezdődik. Ússz, fedezz fel, és segíts mindenkinek!','The great journey begins again. Swim, explore, and help everyone!')}
+});
+
+const S_S=[
+ {k:'chapter',card:'s0',stage:0},
+ {k:'say',lines:[['narr',L('Norvégia hegyei között, egy hideg, kristálytiszta patakban, a kavicsok alatt narancssárga ikraszemek pihennek.','High in the mountains of Norway, in a cold, crystal-clear stream, orange salmon eggs rest under the gravel.')],['narr',L('Tavasz van. Az egyik ikraszem mozogni kezd…','It’s spring. One of the eggs begins to wiggle…')]]},
+ {k:'hatch',n:5},
+ {k:'say',lines:[['narr',L('Megszületett Lazi, a kis lazac! A hasán egy narancssárga zsák lóg: ez a tízóraija. Hetekig ebből él, és a kavicsok között bujkál.','Lazi the little salmon is born! An orange sac hangs under its belly: that’s its packed lunch. For weeks Lazi lives on it and hides among the pebbles.')]]},
+ {k:'meet',npc:'gyongyi',lines:[['gyongyi',L('Szervusz, kicsi! Gyöngyi vagyok, a folyami gyöngykagyló. Már több mint száz éve lakom ebben a patakban.','Hello, little one! I’m Gyöngyi, the freshwater pearl mussel. I’ve lived in this stream for more than a hundred years.')],['gyongyi',L('Tudod, mi, kagylók és ti, lazacok, régi barátok vagyunk. A kicsinyeim egy darabig a fiatal lazacok kopoltyúján utaznak, és ez nem fáj nekik.','You know, we mussels and you salmon are old friends. My babies ride on young salmon’s gills for a while, and it doesn’t hurt them.')]],lesson:L('A legkisebbek is segíthetik egymást.','Even the smallest can help each other.')},
+ {k:'shelter',n:3,near:'gyongyi',intro:[['gyongyi',L('Vigyázz! Ha árnyék vetül a vízre, az a szürke gém. Hosszú csőrével halacskákat keres. Ilyenkor gyorsan bújj el a kövek alá!','Careful! When a shadow falls on the water, that’s the grey heron. It looks for little fish with its long beak. Then quickly hide under a stone!')]],goal:L('Ha jön az árnyék, bújj a kő alá!','When the shadow comes, hide under a stone!')},
+ {k:'say',come:'gyongyi',lines:[['gyongyi',L('Ügyes voltál! A kövek a legjobb barátaid, amíg kicsi vagy.','Well done! Stones are your best friends while you are small.')]],lessonWho:'gyongyi',lesson:L('Okos dolog elbújni, amíg kicsi vagy.','It’s smart to hide while you are small.')},
+ {k:'eat',n:5,goal:L('Egyél apró rovarlárvákat!','Eat tiny insect larvae!')},
+ {k:'chapter',card:'s1',stage:1},
+ {k:'meet',npc:'rudi',lines:[['rudi',L('Csip-csip! Rudi vagyok, a vízirigó. Madár vagyok, mégis a víz alatt sétálok a patak medrében!','Cheep! I’m Rudi the dipper. I’m a bird, but I walk under water along the stream bed!')],['rudi',L('Látom, kinőtted a tízóraidat. Most már magadnak kell vadásznod. Mutatok egy trükköt: csapj erősen a farkaddal! Nyomd meg a 💨 gombot!','I see you’ve outgrown your lunch sac. Now you must hunt for yourself. Here’s a trick: flick your tail hard! Press the 💨 button!')]],unlock:'dash'},
+ {k:'insects',n:5,near:'rudi',intro:[['rudi',L('Figyeld a vízfelszínt! Ha leszáll egy kérész, ússz fel gyorsan, és kapd el, mielőtt elrepül!','Watch the surface! When a mayfly lands, swim up fast and snap it before it flies away!')]],goal:L('Kapd el a vízre szálló kérészeket!','Snap the mayflies that land on the water!')},
+ {k:'say',come:'rudi',lines:[['rudi',L('Csip! Igazi vadász lettél. Türelem és gyorsaság: ez a titok.','Cheep! You’ve become a real hunter. Patience and speed: that’s the secret.')]],lessonWho:'rudi',lesson:L('Türelem és gyorsaság együtt: ez a titok.','Patience and speed together: that’s the secret.')},
+ {k:'meet',npc:'vanda',lines:[['vanda',L('Hahó! Vanda vagyok, a vidra. Láttál már ilyen fürge úszót, mint én?','Hello there! I’m Vanda the otter. Have you ever seen a swimmer as quick as me?')],['vanda',L('Játsszunk fogócskát! Én kergetlek, te pedig ússz el előlem. Ha tíz másodpercig nem érlek utol, te nyertél!','Let’s play tag! I’ll chase you, and you swim away. If I can’t catch you for ten seconds, you win!')]]},
+ {k:'tag',npc:'vanda',secs:10,goal:L('Ússz el Vanda elől!','Swim away from Vanda!')},
+ {k:'say',come:'vanda',lines:[['vanda',L('Hű, de gyors vagy! Ezt még gyakorolnom kell. A játék is tanulás, tudtad?','Wow, you’re fast! I need more practice. Playing is learning too, did you know?')]],lessonWho:'vanda',lesson:L('A játék is tanulás.','Playing is learning too.')},
+ {k:'meet',npc:'huba',lines:[['huba',L('Szép napot! Huba vagyok, a hód. Ágakból és sárból gátat építek.','Good day! I’m Huba the beaver. I build dams from branches and mud.')],['huba',L('A gátam mögött nyugodt tavacska lesz, ahol a kis halak biztonságban nőhetnek. Gyere bármikor pihenni!','Behind my dam there’s a calm little pond where young fish can grow up safely. Come and rest any time!')]],lesson:L('Amit építesz, másoknak is otthont adhat.','What you build can give others a home too.')},
+ {k:'eat',n:6,goal:L('Egyél, hogy nagyra nőj!','Eat so you can grow big!')},
+ {k:'chapter',card:'s2',stage:2},
+ {k:'goto',region:'fjord'},
+ {k:'meet',npc:'csongi',lines:[['csongi',L('Pukk! Csongi vagyok, a csonkahal. A hasamon tapadókorong van, azzal ráragadok a sziklára. Így nem sodor el a víz.','Plop! I’m Csongi the lumpfish. I have a suction cup on my belly, so I stick to the rocks. That way the water can’t sweep me away.')],['csongi',L('Itt a fjordban keveredik az édes folyóvíz a sós tengervízzel. Látom, ezüstös lettél: a tested felkészült a tengerre!','Here in the fjord, the fresh river water mixes with the salty sea. I see you’ve turned silver: your body is ready for the sea!')],['csongi',L('De mielőtt elindulsz, jegyezd meg jól a folyód illatát! Így találsz majd haza. Új képességed van: a szaglás. Nyomd meg a 👃 gombot!','But before you go, remember the smell of your river well! That’s how you’ll find your way home. You have a new skill: smell. Press the 👃 button!')]],unlock:'song'},
+ {k:'imprint',n:3,near:'csongi',goal:L('Szagold meg 👃 a folyóvíz illatfelhőit!','Smell 👃 the river-water scent clouds!')},
+ {k:'say',come:'csongi',lines:[['csongi',L('Most már mindig emlékezni fogsz rá. Bárhová úszol, az illat hazavezet.','Now you’ll always remember it. Wherever you swim, the smell will lead you home.')]],lessonWho:'csongi',lesson:L('Ha emlékszel, honnan jöttél, mindig hazatalálsz.','If you remember where you came from, you’ll always find your way home.')},
+ {k:'eat',n:6,goal:L('Egyél apró rákocskákat!','Eat little shrimp!')},
+ {k:'chapter',card:'s3',stage:3},
+ {k:'goto',region:'sea'},
+ {k:'meet',npc:'hanna',lines:[['hanna',L('Szia! Hanna vagyok, és ez itt a családom: több ezer hering! Mindig együtt úszunk.','Hi! I’m Hanna, and this is my family: thousands of herring! We always swim together.')],['hanna',L('Ha veszélyt érzünk, a raj egyszerre fordul, mintha egyetlen óriás hal lenne. Együtt erősebbek vagyunk!','When we sense danger, the whole school turns at once, like one giant fish. Together we are stronger!')]],lesson:L('Együtt erősebbek vagyunk.','Together we are stronger.')},
+ {k:'goto',region:'faroe'},
+ {k:'meet',npc:'lujza',lines:[['lujza',L('Szia! Lujza vagyok, a lunda. A Feröer-szigetek sziklás partján van a fészkem.','Hello! I’m Lujza the puffin. My nest is on the rocky cliffs of the Faroe Islands.')],['lujza',L('A fiókám nagyon éhes, de a homoki angolnák olyan fürgék! Segítesz elkapni őket? Gyorsíts a 💨 gombbal!','My chick is very hungry, but the sand eels are so quick! Will you help me catch them? Speed up with the 💨 button!')]]},
+ {k:'chase',n:4,near:'lujza',goal:L('Kapd el a fürge homoki angolnákat! 💨','Catch the quick sand eels! 💨')},
+ {k:'say',come:'lujza',lines:[['lujza',L('Köszönöm! A fiókám most jóllakik. Aki segít, annak is segítenek.','Thank you! Now my chick will be full. Those who help get help too.')]],lessonWho:'lujza',lesson:L('Aki segít, annak is segítenek.','Those who help get help too.'),reward:{kind:'shell',n:3}},
+ {k:'goto',region:'north'},
+ {k:'meet',npc:'gedeon',lines:[['gedeon',L('Hmmm… lassan… lassan… Gedeon vagyok, a grönlandi cápa. Nagyon lassan úszom, de nagyon sokáig élek: több száz évig is.','Hmmm… slowly… slowly… I’m Gideon, the Greenland shark. I swim very slowly, but I live a very long time: hundreds of years.')],['gedeon',L('Láttam már sok lazacot jönni és menni. Neked adom a tapasztalatomat: mostantól az ennivaló magától hozzád úszik.','I’ve seen many salmon come and go. I give you my experience: from now on, food will swim to you on its own.')]],unlock:'wisdom',lesson:L('Aki lassan halad, sokat lát.','Those who go slowly see a lot.')},
+ {k:'eat',n:8},
+ {k:'chapter',card:'s4',stage:4},
+ {k:'say',lines:[['narr',L('Évek teltek el a nagy északi tengerben. Egy nap Lazi különös érzést érzett: haza kell mennie.','Years passed in the great northern sea. One day Lazi felt something special: it was time to go home.')],['narr',L('Hazafelé a lazacok már nem esznek, csak úsznak. A testük bronzszínű és vöröses lesz.','On the way home, salmon don’t eat anymore; they just swim. Their bodies turn bronze and reddish.')]]},
+ {k:'goto',region:'fjord'},
+ {k:'sniff',near:'csongi',goal:L('Melyik illat az otthoné? Szagold meg mindet 👃!','Which smell is home? Sniff them all 👃!')},
+ {k:'say',lines:[['narr',L('Ez az! A folyó illata, amit Lazi kicsi korában megjegyzett.','That’s it! The smell of the river that Lazi remembered as a little fish.')]]},
+ {k:'falls',fx:4800,intro:[['narr',L('Egy vízesés! A lazacok akár három-négy méter magasra is ki tudnak ugrani a vízből.','A waterfall! Salmon can leap three or four metres out of the water.')]],goal:L('Ugord át a vízesést! Gyorsíts 💨, és ugorj ki a vízből előtte!','Jump the waterfall! Speed up with 💨 and leap out of the water in front of it!')},
+ {k:'falls',fx:2400,goal:L('Még egy vízesés! Gyorsíts 💨, és ugorj!','One more waterfall! Speed up with 💨 and leap!')},
+ {k:'goto',region:'gravel'},
+ {k:'meet',npc:'gyongyi',lines:[['gyongyi',L('Lazi! Hát hazajöttél! Ugyanaz a patak, ugyanazok a kövek. Csak te nőttél nagyra.','Lazi! You’ve come home! The same stream, the same stones. Only you have grown big.')],['gyongyi',L('Itt a legtisztább a kavics. Söpörj egy fészket a farkaddal a kicsinyeidnek!','The gravel here is the cleanest. Sweep a nest with your tail for your babies!')]]},
+ {k:'dig',n:6,near:'gyongyi',goal:L('Söpörj a farkaddal: ússz ide-oda a fénylő kavicsok fölött!','Sweep with your tail: swim back and forth over the glowing gravel!')},
+ {k:'say',lines:[['narr',L('Lazi gödröt söpört a kavicsba, ikrát rakott bele, és gondosan betakarta kaviccsal.','Lazi swept a hollow in the gravel, laid eggs in it, and carefully covered them with pebbles.')],['narr',L('Eljött a tél, jég borította a patakot. Aztán újra tavasz lett, és a kavicsok alatt valami mozogni kezdett…','Winter came and ice covered the stream. Then spring came again, and something began to wiggle under the pebbles…')]]},
+ {k:'birth'},
+ {k:'meet',npc:'lazi',flag:'laziLeft',goal:L('Ússz anyukádhoz! Kövesd a nyilat.','Swim to your mama! Follow the arrow.'),lines:[['lazi',L('Szia, kicsim! Én vagyok Lazi, az anyukád. Ugyanebben a patakban keltem ki, sok évvel ezelőtt.','Hello, little one! I’m Lazi, your mama. I hatched in this very stream, many years ago.')],['lazi',L('Most visszaúszom a tengerbe pihenni. Ha újra erős leszek, talán egyszer megint hazajövök.','Now I’m swimming back to the sea to rest. When I’m strong again, maybe one day I’ll come home again.')],['lazi',L('Neked is hosszú utad lesz: a folyó, a fjord, a nagy tenger. Ne feledd az otthon illatát!','You have a long journey ahead too: the river, the fjord, the big sea. Never forget the smell of home!')]],lesson:L('A nagy utazás mindig újra kezdődik.','The great journey always begins again.')},
+ {k:'chapter',card:'sfree',stage:0},
+ {k:'free'}
+];
+
+Object.assign(FACTS,{
+gyongyi:[["Akár több mint száz évig is élhetek.","I can live for more than a hundred years."],["A kicsinyeim egy ideig a fiatal lazacok és pisztrángok kopoltyúján utaznak, és ez nem árt nekik.","My babies ride on the gills of young salmon and trout for a while, and it doesn’t harm them."],["Szűröm a vizet: egy nap alatt akár ötven litert is megtisztítok.","I filter the water: I can clean up to fifty litres a day."],["Csak tiszta, hideg patakokban érzem jól magam.","I only feel at home in clean, cold streams."],["Néha gyöngy nő bennem, ezért hívnak gyöngykagylónak.","Sometimes a pearl grows inside me, that’s why I’m called a pearl mussel."],["Félig a kavicsba ásom magam, és ott pihenek.","I bury myself halfway in the gravel and rest there."],["Egy kagylómama millió apró kicsit enged a vízbe.","A mussel mama releases millions of tiny babies into the water."],["Ma már nagyon ritka vagyok, ezért védenek.","Today I’m very rare, so I’m protected."],["A héjam belül gyöngyházfényű és csillog.","Inside, my shell is pearly and shiny."],["Van egy lábam, azzal lassan araszolok a mederben.","I have one foot, and I creep slowly along the stream bed with it."]],
+rudi:[["Madár vagyok, mégis a víz alatt sétálok és úszom a patak medrében.","I’m a bird, but I walk and swim under water along the stream bed."],["A szárnyammal evezek a víz alatt.","I row with my wings under water."],["Rovarlárvákat keresek a kövek alatt.","I look for insect larvae under the stones."],["A szememen van egy fehér hártya, mint egy úszószemüveg.","I have a white eyelid over my eye, like swimming goggles."],["Gyakran billegek föl-le a köveken: innen ismernek fel.","I often bob up and down on the stones: that’s how people recognise me."],["A tollaim sűrűek és zsírosak, ezért nem áznak át.","My feathers are thick and oily, so they don’t get soaked."],["A fészkemet gyakran vízesés mögé vagy híd alá építem.","I often build my nest behind a waterfall or under a bridge."],["Az orrlyukaimat le tudom zárni, amikor lemerülök.","I can close my nostrils when I dive."],["Ahol vízirigó él, ott tiszta a víz.","Where dippers live, the water is clean."],["Télen is a patak mellett maradok, ha nem fagy be.","I stay by the stream in winter too, if it doesn’t freeze."]],
+vanda:[["Nagyon jól úszom, a farkammal kormányzok.","I swim very well and steer with my tail."],["Az orrlyukaimat és a fülemet bezárom, amikor lemerülök.","I close my nostrils and ears when I dive."],["A bundám olyan sűrű, hogy alatta a bőröm száraz marad.","My fur is so thick that the skin underneath stays dry."],["A bajuszommal érzem a vízben mozgó halakat.","I feel fish moving in the water with my whiskers."],["Imádok csúszkálni a sáros vagy havas parton.","I love sliding down muddy or snowy banks."],["A vidrakölykök eleinte félnek a víztől, a mamájuk tanítja meg őket úszni.","Otter cubs are scared of water at first; their mama teaches them to swim."],["Az odúmat a parton, a fák gyökerei között ásom.","I dig my den on the bank, among the tree roots."],["Egy vidra nagyon hosszú folyószakaszt is bejár.","One otter can roam a very long stretch of river."],["Egy merülés alatt nagyjából fél percig maradok lent.","I stay down for about half a minute on a dive."],["Ahol vidra él, ott tiszta a víz és sok a hal.","Where otters live, the water is clean and full of fish."]],
+huba:[["Gátat építek ágakból és sárból.","I build dams from branches and mud."],["A gát mögött nyugodt tó lesz, ahol a kis halak is jól érzik magukat.","Behind the dam there’s a calm pond where little fish feel at home too."],["A fogaim narancssárgák, és sosem kopnak el, mert folyton nőnek.","My teeth are orange and never wear out, because they keep growing."],["A lapos farkammal a vízre csapok, ha veszélyt látok.","I slap the water with my flat tail when I see danger."],["Növényevő vagyok: kérget, ágakat és vízinövényeket eszem.","I’m a plant eater: I eat bark, twigs and water plants."],["A váram bejárata a víz alatt van.","The entrance to my lodge is under water."],["Akár negyed órát is lent tudok maradni a víz alatt.","I can stay under water for up to a quarter of an hour."],["A hód Európa legnagyobb rágcsálója.","The beaver is Europe’s biggest rodent."],["Éjjel és alkonyatkor vagyok a legaktívabb.","I’m most active at night and at dusk."],["A hátsó lábamon úszóhártya van.","My back feet are webbed."]],
+csongi:[["A hasamon tapadókorong van, azzal ráragadok a kövekre.","I have a suction disc on my belly, so I stick to rocks."],["Kerek vagyok, mint egy labda, és dudorok vannak rajtam.","I’m round like a ball and covered in bumps."],["Nem vagyok jó úszó, ezért szeretek megtapadni valahol.","I’m not a good swimmer, so I like to cling on somewhere."],["A csonkahal papa vigyáz a tojásokra, és vizet legyez rájuk.","The lumpfish dad guards the eggs and fans water over them."],["Medúzát és apró rákokat eszem.","I eat jellyfish and tiny shrimp."],["Az emberek néha halfarmokra visznek minket, hogy leszedjük a lazacokról a tetveket.","People sometimes bring us to fish farms to pick lice off the salmon."],["A hideg északi tengerekben élek.","I live in the cold northern seas."],["A kicsinyeim hínárszálakra tapadva bújnak el.","My babies hide by clinging to strands of seaweed."],["Pikkelyek helyett csontos dudorok borítanak.","Instead of scales, I’m covered in bony bumps."],["A színem lehet zöld, kék vagy narancs is.","My colour can be green, blue or even orange."]],
+hanna:[["Hatalmas rajokban úszunk, néha több millió hering együtt.","We swim in huge schools, sometimes millions of herring together."],["A raj egyszerre fordul, mintha egyetlen óriás hal lenne.","The school turns all at once, like one giant fish."],["Ezüstös pikkelyeim csillognak a fényben.","My silver scales sparkle in the light."],["Apró rákocskákat eszünk.","We eat tiny shrimp-like animals."],["Éjjel feljövünk a felszín közelébe, nappal lejjebb úszunk.","At night we come up near the surface; in the day we swim deeper."],["Buborékokkal is tudunk jeleket adni egymásnak.","We can even signal to each other with bubbles."],["A tojásainkat a tengerfenékre, kövekre és hínárra ragasztjuk.","We stick our eggs to the sea floor, to stones and seaweed."],["A raj védelem: a sok egyforma hal között nehéz egyet kiválasztani.","The school is protection: it’s hard to pick out one among so many alike."],["A Norvég-tengerben és az Északi-tengerben is élünk.","We live in the Norwegian Sea and the North Sea."],["Sok állat ennivalója vagyunk: bálnáké, fókáké, madaraké.","Many animals eat us: whales, seals and birds."]],
+lujza:[["A csőröm nyáron színes: narancs, sárga és kékesszürke.","In summer my beak is colourful: orange, yellow and blue-grey."],["Ügyesen úszom a víz alatt, a szárnyammal evezek.","I swim well under water, rowing with my wings."],["Egyszerre tíznél is több kis halat tudok a csőrömben tartani.","I can hold more than ten little fish in my beak at once."],["A fészkemet a sziklás part füves tetején, egy üregben építem.","I build my nest in a burrow on the grassy top of a rocky cliff."],["Évente csak egy tojást rakunk.","We lay just one egg a year."],["Télen a nyílt tengeren élünk, csak tavasszal jövünk partra.","In winter we live on the open sea and only come ashore in spring."],["Repülés közben percenként akár négyszázat is csapok a szárnyammal.","When flying I beat my wings up to four hundred times a minute."],["Feröeren és Izlandon nagyon sok lunda él.","Lots of puffins live in the Faroes and Iceland."],["A lunda párok sokszor évről évre ugyanabba az üregbe térnek vissza.","Puffin couples often return to the same burrow year after year."],["A lundafiókát angolul pufflingnak hívják.","A baby puffin is called a puffling in English."]],
+gedeon:[["Én vagyok a világ egyik leghosszabb életű állata: több száz évig is élhetek.","I’m one of the longest-living animals in the world: I can live for hundreds of years."],["Nagyon lassan úszom, lassabban, mint ahogy egy ember sétál.","I swim very slowly, slower than a person walks."],["A hideg, mély északi vizekben élek.","I live in the cold, deep northern waters."],["Nagyon lassan nőök: évente csak körülbelül egy centit.","I grow very slowly: only about a centimetre a year."],["Akár hat-hét méter hosszúra is megnőhetek.","I can grow six or seven metres long."],["A jég alatt is jól érzem magam.","I’m comfortable under the ice too."],["Szinte mindent megeszem, amit a tengerfenéken találok.","I eat almost anything I find on the sea floor."],["Ritkán látnak, mert nagyon mélyen élek.","I’m rarely seen, because I live very deep."],["Akár két kilométernél is mélyebbre lemerülök.","I can dive deeper than two kilometres."],["Lassú vagyok, de nagyon türelmes.","I’m slow, but very patient."]],
+lazi:[["A lazacok édesvízben születnek, és a tengerben nőnek nagyra.","Salmon are born in fresh water and grow big in the sea."],["Az orrunkkal emlékszünk a szülőfolyónk illatára, így találunk haza.","We remember the smell of our home river, and that’s how we find our way back."],["Fel tudunk ugrani a vízeséseken, akár három-négy méter magasra is.","We can leap up waterfalls, as high as three or four metres."],["A tengerbe induló fiatal lazac ezüstszínű lesz: ezt hívják smoltnak.","A young salmon heading to sea turns silver: it’s called a smolt."],["A lazacmama a farkával söpör gödröt a kavicsba a tojásainak.","A salmon mama sweeps a hollow in the gravel with her tail for her eggs."],["Kopoltyúval lélegzünk, ezért nem kell feljönnünk levegőért.","We breathe with gills, so we don’t need to come up for air."],["A tengerben akár több ezer kilométert is úszunk.","In the sea we can swim thousands of kilometres."],["Hazafelé a folyóban nem eszünk semmit, csak úszunk.","On the way home up the river we don’t eat anything; we just swim."],["Az atlanti lazac ívás után néha visszatér a tengerbe, és később újra hazajön.","After laying eggs, an Atlantic salmon sometimes returns to the sea and comes home again later."],["A kis lazacok oldalán sötét foltok vannak, ezek segítenek elbújni a patakban.","Young salmon have dark patches on their sides that help them hide in the stream."]]
+});
+
+/* ---------- drawings ---------- */
+const SLOOK={alevin:{bk:'#e8b48c',sd:'#f6d2b0',bl:'#fff0e0',fin:'#e8a880'},parr:{bk:'#6f8250',sd:'#d6c690',bl:'#f6eedc',fin:'#a89a60'},smolt:{bk:'#4c788a',sd:'#d6e4ec',bl:'#ffffff',fin:'#8aa4b0'},sea:{bk:'#3c6288',sd:'#cddae8',bl:'#ffffff',fin:'#6f8aa8'},spawn:{bk:'#5a4636',sd:'#b0784e',bl:'#ecc8a0',fin:'#8a5a40'}};
+function drawSalmon(g,t,s,look){const C=SLOOK[look]||SLOOK.sea,w=Math.sin(t*3)*0.22;g.save();g.scale(s,s);
+ g.save();g.translate(-46,0);g.rotate(w);g.fillStyle=C.fin;g.beginPath();g.moveTo(2,-4);g.quadraticCurveTo(-10,-10,-20,-17);g.quadraticCurveTo(-13,0,-20,17);g.quadraticCurveTo(-10,10,2,4);g.closePath();g.fill();g.restore();
+ g.fillStyle=C.fin;g.beginPath();g.moveTo(4,-15);g.quadraticCurveTo(-4,-30,-14,-29);g.quadraticCurveTo(-12,-20,-12,-13);g.closePath();g.fill();
+ g.beginPath();g.ellipse(-31,-8.5,4,3,0,0,TAU);g.fill();
+ g.beginPath();g.moveTo(-20,9);g.quadraticCurveTo(-26,18,-32,16);g.lineTo(-28,7);g.closePath();g.fill();
+ const b=new Path2D();b.moveTo(52,2);b.bezierCurveTo(50,-12,30,-17,10,-17);b.bezierCurveTo(-14,-16,-32,-10,-46,-4);b.lineTo(-46,4);b.bezierCurveTo(-32,9,-12,16,10,16);b.bezierCurveTo(32,16,50,12,52,2);b.closePath();
+ const gr=g.createLinearGradient(0,-17,0,16);gr.addColorStop(0,C.bk);gr.addColorStop(0.45,C.sd);gr.addColorStop(1,C.bl);g.fillStyle=gr;g.fill(b);
+ g.save();g.clip(b);
+ if(look==='parr'){g.fillStyle='rgba(60,72,44,.42)';for(let i=0;i<8;i++){g.beginPath();g.ellipse(30-i*8.5,-2,3.2,6.5,0,0,TAU);g.fill();}g.fillStyle='#e0503c';[[18,-8],[4,-10],[-10,-7],[10,3],[-4,2]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],1.4,0,TAU);g.fill();});}
+ if(look==='sea'||look==='smolt'){g.fillStyle=look==='sea'?'rgba(25,30,45,.6)':'rgba(40,60,70,.25)';[[22,-11],[12,-13],[2,-12],[-8,-11],[-18,-9],[16,-6],[-2,-6],[-26,-6]].forEach(p=>{g.save();g.translate(p[0],p[1]);g.rotate(0.6);g.fillRect(-1.6,-0.6,3.2,1.2);g.rotate(-1.2);g.fillRect(-1.6,-0.6,3.2,1.2);g.restore();});g.fillStyle='rgba(255,255,255,.35)';g.beginPath();g.ellipse(8,2,34,3,0,0,TAU);g.fill();}
+ if(look==='spawn'){g.fillStyle='rgba(200,70,50,.45)';[[20,-4],[6,-8],[-8,-3],[-20,-6],[12,6],[-2,6]].forEach(p=>{g.beginPath();g.ellipse(p[0],p[1],5,4,0,0,TAU);g.fill();});}
+ if(look==='alevin'){g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(4,-4,30,4,0,0,TAU);g.fill();}
+ g.restore();
+ g.strokeStyle='rgba(40,40,60,.35)';g.lineWidth=1.4;g.beginPath();g.arc(26,1,10,-1.1,1.1);g.stroke();
+ g.fillStyle=C.fin;g.save();g.translate(20,8);g.rotate(0.5+w*0.6);g.beginPath();g.ellipse(-6,0,8,3,0,0,TAU);g.fill();g.restore();
+ if(look==='alevin'){const yg=g.createRadialGradient(4,12,2,6,14,16);yg.addColorStop(0,'#ffcf7a');yg.addColorStop(1,'#ff8a2c');g.fillStyle=yg;g.beginPath();g.ellipse(6,15,17,10,0,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(0,11,3,0,TAU);g.fill();}
+ eye(g,37,-3,look==='alevin'?4.6:3.4);
+ g.strokeStyle='rgba(40,30,40,.7)';g.lineWidth=1.4;g.lineCap='round';g.beginPath();g.moveTo(44,5);g.quadraticCurveTo(48,7,51,4);g.stroke();
+ g.fillStyle='rgba(255,140,160,.35)';g.beginPath();g.arc(33,5,3,0,TAU);g.fill();
+ g.restore();}
+function heroLook(){if(gen===1)return['alevin','parr','smolt','sea','spawn'][stage]||'sea';const fs=FQ||(cur()&&cur().k==='free')?freeStage():stage;return['alevin','parr','parr','smolt'][fs]||'smolt';}
+function drawSalmonHero(){const s=cur();X.save();X.translate(wh.x,wh.y);X.rotate(wh.ang);if(Math.cos(wh.ang)<0)X.scale(1,-1);
+ if(s&&s.k==='hatch'){const k=q.k||0,r=wh.len*0.62;X.rotate(-wh.ang);const eg=X.createRadialGradient(-r*0.3,-r*0.3,2,0,0,r);eg.addColorStop(0,'rgba(255,220,170,.85)');eg.addColorStop(1,'rgba(255,130,60,.75)');X.fillStyle=eg;X.beginPath();X.arc(0,0,r,0,TAU);X.fill();
+  X.save();X.rotate(Math.sin(T*20)*0.06*Math.min(1,q.wig||0));X.scale(0.7,0.7);drawSalmon(X,T*4,wh.len/100,'alevin');X.restore();
+  X.strokeStyle='rgba(255,250,240,.9)';X.lineWidth=2;X.beginPath();for(let i=0;i<k;i++){const a=i*1.3-1;X.moveTo(Math.cos(a)*r,Math.sin(a)*r);X.lineTo(Math.cos(a+0.3)*r*0.6,Math.sin(a+0.3)*r*0.6);X.lineTo(Math.cos(a+0.55)*r*0.82,Math.sin(a+0.55)*r*0.82);}X.stroke();
+  X.fillStyle='rgba(255,255,255,.6)';X.beginPath();X.arc(-r*0.35,-r*0.35,r*0.16,0,TAU);X.fill();X.restore();return;}
+ X.translate(-4*wh.len/100,0);drawSalmon(X,wh.ph,wh.len/100,heroLook());X.restore();}
+function drawMussel(g,t,s){g.save();g.scale(s,s);
+ g.fillStyle='#3a2c24';g.beginPath();g.ellipse(0,0,34,15,-0.12,Math.PI,TAU);g.lineTo(34,6);g.quadraticCurveTo(0,10,-34,6);g.closePath();g.fill();
+ const sg=g.createLinearGradient(0,-16,0,4);sg.addColorStop(0,'#5a4434');sg.addColorStop(1,'#2a1e18');g.fillStyle=sg;g.beginPath();g.ellipse(0,-1,32,13,-0.12,Math.PI,TAU);g.fill();
+ g.strokeStyle='rgba(160,130,100,.45)';g.lineWidth=1.2;for(let i=1;i<4;i++){g.beginPath();g.ellipse(-6,0,32-i*7,13-i*3,-0.12,Math.PI+0.2,TAU-0.1);g.stroke();}
+ g.fillStyle='rgba(240,225,255,.8)';g.beginPath();g.ellipse(4,1,22,2.5,-0.1,0,TAU);g.fill();
+ g.fillStyle='#d8b8a0';g.beginPath();g.ellipse(30,0,6,3+Math.sin(t*2)*1,0,0,TAU);g.fill();
+ eye(g,-6,-7,3.2);eye(g,6,-8,3.2);g.strokeStyle='#e8d0c0';g.lineWidth=1.6;g.beginPath();g.arc(0,-3,4,0.3,Math.PI-0.3);g.stroke();
+ g.fillStyle='rgba(255,140,160,.4)';g.beginPath();g.arc(-12,-3,2.5,0,TAU);g.arc(12,-4,2.5,0,TAU);g.fill();g.restore();}
+function drawDipper(g,t,s){g.save();g.scale(s,s);const b=Math.abs(Math.sin(t*3))*-3;
+ g.strokeStyle='#d8a070';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(-4,16);g.lineTo(-6,28);g.lineTo(-10,30);g.moveTo(6,16);g.lineTo(6,28);g.lineTo(10,30);g.stroke();
+ g.fillStyle='#3e2e28';g.beginPath();g.moveTo(-20,-4+b);g.lineTo(-34,-14+b);g.lineTo(-30,0+b);g.closePath();g.fill();
+ g.beginPath();g.ellipse(-2,4+b,22,17,0,0,TAU);g.fill();
+ g.fillStyle='#fffaf2';g.beginPath();g.ellipse(10,4+b,10,12,0.2,0,TAU);g.fill();
+ g.fillStyle='#6a3e2a';g.beginPath();g.arc(12,-12+b,12,0,TAU);g.fill();
+ g.fillStyle='#2a2020';g.beginPath();g.moveTo(22,-12+b);g.lineTo(31,-10+b);g.lineTo(22,-8+b);g.closePath();g.fill();
+ if((t*0.7)%3<0.15){g.fillStyle='#fff';g.beginPath();g.arc(15,-14+b,3,0,TAU);g.fill();}else eye(g,15,-14+b,2.6);
+ g.fillStyle='rgba(255,140,160,.4)';g.beginPath();g.arc(11,-7+b,2.4,0,TAU);g.fill();
+ g.fillStyle='#4e3a30';g.beginPath();g.ellipse(-6,2+b,13,8,-0.3+Math.sin(t*6)*0.1,0,TAU);g.fill();g.restore();}
+function drawOtter(g,t,s){g.save();g.scale(s,s);const w=Math.sin(t*4);
+ g.fillStyle='#6e4a30';g.beginPath();g.moveTo(-40,0);g.quadraticCurveTo(-60,4+w*6,-76,2+w*10);g.quadraticCurveTo(-58,-2+w*4,-40,-8);g.closePath();g.fill();
+ g.beginPath();g.ellipse(-8,0,36,12,0,0,TAU);g.fill();
+ g.fillStyle='#c4a07a';g.beginPath();g.ellipse(-4,6,26,5,0,0,TAU);g.fill();
+ g.fillStyle='#6e4a30';for(const p of[[-28,10],[-18,11],[12,10],[20,9]]){g.save();g.translate(p[0],p[1]);g.rotate(0.5+Math.sin(t*6+p[0])*0.5);g.beginPath();g.ellipse(0,4,3.5,7,0,0,TAU);g.fill();g.restore();}
+ g.beginPath();g.ellipse(32,-4,14,11,0,0,TAU);g.fill();g.beginPath();g.arc(26,-14,3.5,0,TAU);g.fill();
+ g.fillStyle='#d4b08a';g.beginPath();g.ellipse(40,0,9,7,0,0,TAU);g.fill();
+ g.fillStyle='#2a1c14';g.beginPath();g.ellipse(47,-3,3.4,2.6,0,0,TAU);g.fill();
+ g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=0.9;g.beginPath();for(const sd of[-1,1]){g.moveTo(44,1);g.lineTo(55,1+sd*4);g.moveTo(43,3);g.lineTo(53,6+sd*2);}g.stroke();
+ eye(g,36,-8,2.8);g.fillStyle='rgba(255,140,160,.45)';g.beginPath();g.arc(36,-1,2.6,0,TAU);g.fill();g.restore();}
+function drawBeaver(g,t,s){g.save();g.scale(s,s);const w=Math.sin(t*2);
+ g.fillStyle='#4a3a30';g.save();g.translate(-34,2);g.rotate(w*0.15);g.beginPath();g.ellipse(-16,0,18,7,0,0,TAU);g.fill();g.strokeStyle='rgba(120,100,90,.5)';g.lineWidth=1;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(-30,i*3);g.lineTo(-3,i*3);g.stroke();}g.restore();
+ g.fillStyle='#8a5a34';g.beginPath();g.ellipse(-4,0,32,19,0,0,TAU);g.fill();
+ g.fillStyle='#a87448';g.beginPath();g.ellipse(-2,8,22,8,0,0,TAU);g.fill();
+ g.fillStyle='#8a5a34';g.beginPath();g.arc(26,-6,14,0,TAU);g.fill();g.beginPath();g.arc(20,-18,3.5,0,TAU);g.fill();
+ g.fillStyle='#b88a60';g.beginPath();g.ellipse(36,-2,8,6.5,0,0,TAU);g.fill();
+ g.fillStyle='#2a1a12';g.beginPath();g.ellipse(42,-5,3,2.4,0,0,TAU);g.fill();
+ g.fillStyle='#ff9a3c';g.fillRect(36,2,3,6);g.fillRect(39.5,2,3,6);
+ eye(g,30,-10,2.6);g.fillStyle='rgba(255,140,160,.4)';g.beginPath();g.arc(31,-3,2.4,0,TAU);g.fill();
+ g.fillStyle='#6e4426';g.save();g.translate(12,14);g.rotate(0.6+w*0.3);g.beginPath();g.ellipse(0,4,4,8,0,0,TAU);g.fill();g.restore();g.restore();}
+function drawLumpfish(g,t,s){g.save();g.scale(s,s);const w=Math.sin(t*3)*0.2;
+ g.fillStyle='#5e8f48';g.save();g.translate(-22,0);g.rotate(w);g.beginPath();g.moveTo(2,-5);g.lineTo(-12,-11);g.lineTo(-10,10);g.lineTo(2,5);g.closePath();g.fill();g.restore();
+ const gr=g.createRadialGradient(-4,-6,4,0,0,26);gr.addColorStop(0,'#a8d27a');gr.addColorStop(1,'#5e8f48');g.fillStyle=gr;g.beginPath();g.arc(0,0,24,0,TAU);g.fill();
+ g.fillStyle='rgba(60,100,40,.6)';for(let r=0;r<3;r++)for(let i=0;i<7;i++){const a=-2.6+i*0.55,rr=10+r*6;g.beginPath();g.arc(Math.cos(a)*rr-2,Math.sin(a)*rr*0.9-2,1.8,0,TAU);g.fill();}
+ g.fillStyle='#d8eab8';g.beginPath();g.ellipse(0,20,11,5,0,0,TAU);g.fill();g.strokeStyle='#9ab878';g.lineWidth=1.2;g.beginPath();g.ellipse(0,20,7,3,0,0,TAU);g.stroke();
+ g.fillStyle='#5e8f48';g.beginPath();g.moveTo(-6,-22);g.quadraticCurveTo(2,-32,10,-22);g.closePath();g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(12,-5,6,0,TAU);g.fill();eye(g,13,-5,3.6);
+ g.strokeStyle='#2e4a22';g.lineWidth=1.6;g.beginPath();g.arc(17,5,4,0.2,Math.PI-0.6);g.stroke();
+ g.fillStyle='rgba(255,140,160,.4)';g.beginPath();g.arc(8,4,3,0,TAU);g.fill();g.restore();}
+function drawHerringOne(g,t,sz){g.save();g.scale(sz,sz);const w=Math.sin(t*8)*0.3;
+ g.fillStyle='#8aa4c0';g.beginPath();g.moveTo(-12,0);g.lineTo(-20,-6+w*3);g.lineTo(-19,6+w*3);g.closePath();g.fill();
+ const gr=g.createLinearGradient(0,-6,0,6);gr.addColorStop(0,'#4a6a94');gr.addColorStop(0.5,'#dfe8f4');gr.addColorStop(1,'#ffffff');g.fillStyle=gr;g.beginPath();g.ellipse(0,0,15,5.5,0,0,TAU);g.fill();
+ g.fillStyle='#1f2340';g.beginPath();g.arc(9,-1,1.4,0,TAU);g.fill();g.restore();}
+function drawHerring(g,t,s,many){g.save();g.scale(s,s);
+ if(many){for(let i=0;i<14;i++){const ox=Math.cos(i*2.4)*(18+i*3.2),oy=Math.sin(i*2.4)*(10+i*1.6)+Math.sin(t*1.5+i)*3;g.save();g.translate(ox,oy);drawHerringOne(g,t+i,0.8);g.restore();}}
+ g.save();g.scale(1.7,1.7);drawHerringOne(g,t,1);g.restore();
+ g.fillStyle='rgba(255,140,160,.45)';g.beginPath();g.arc(12,3,2.4,0,TAU);g.fill();eye(g,15,-1.6,2.3);g.restore();}
+function drawPuffin(g,t,s){g.save();g.scale(s,s);const b=Math.sin(t*2)*1.2;
+ g.fillStyle='#ff8a3c';g.beginPath();g.ellipse(-4,16+b,6,3,0.3+Math.sin(t*4)*0.3,0,TAU);g.fill();g.beginPath();g.ellipse(6,16+b,6,3,-0.3,0,TAU);g.fill();
+ g.fillStyle='#22242c';g.beginPath();g.ellipse(-2,0+b,22,14,0,0,TAU);g.fill();g.beginPath();g.moveTo(-20,-2+b);g.lineTo(-30,-8+b);g.lineTo(-22,4+b);g.closePath();g.fill();
+ g.fillStyle='#ffffff';g.beginPath();g.ellipse(4,6+b,14,8,0,0,TAU);g.fill();
+ g.fillStyle='#22242c';g.beginPath();g.arc(12,-14+b,12,0,TAU);g.fill();
+ g.fillStyle='#f4f2ee';g.beginPath();g.ellipse(15,-13+b,8,8,0,0,TAU);g.fill();
+ g.fillStyle='#4a5468';g.beginPath();g.moveTo(21,-19+b);g.quadraticCurveTo(28,-17+b,32,-12+b);g.lineTo(21,-12+b);g.closePath();g.fill();
+ g.fillStyle='#ff7a2c';g.beginPath();g.moveTo(23,-18+b);g.quadraticCurveTo(34,-14+b,35,-9+b);g.quadraticCurveTo(28,-6+b,22,-7+b);g.closePath();g.fill();
+ g.strokeStyle='#ffd23a';g.lineWidth=1.6;g.beginPath();g.moveTo(25,-17+b);g.lineTo(24,-7+b);g.stroke();
+ eye(g,16,-15+b,2.4);g.strokeStyle='#3a3a4a';g.lineWidth=1;g.beginPath();g.moveTo(13,-18+b);g.lineTo(17,-17+b);g.moveTo(18,-12+b);g.lineTo(13,-11+b);g.stroke();
+ g.fillStyle='rgba(255,140,160,.5)';g.beginPath();g.arc(15,-8+b,2.4,0,TAU);g.fill();g.restore();}
+function drawGshark(g,t,s){g.save();g.scale(s,s);const w=Math.sin(t*1.2)*0.15;
+ g.fillStyle='#5e5854';g.save();g.translate(-48,0);g.rotate(w);g.beginPath();g.moveTo(4,-2);g.lineTo(-20,-16);g.lineTo(-14,0);g.lineTo(-18,10);g.lineTo(4,3);g.closePath();g.fill();g.restore();
+ const b=new Path2D();b.moveTo(52,2);b.quadraticCurveTo(48,-16,14,-17);b.quadraticCurveTo(-28,-16,-50,-2);b.quadraticCurveTo(-26,14,12,15);b.quadraticCurveTo(46,15,52,2);
+ const gr=g.createLinearGradient(0,-17,0,15);gr.addColorStop(0,'#6a6460');gr.addColorStop(0.6,'#8a847e');gr.addColorStop(1,'#bcb6ae');g.fillStyle=gr;g.fill(b);
+ g.fillStyle='rgba(60,56,54,.35)';for(let i=0;i<14;i++){g.beginPath();g.arc(30-i*5,-10+((i*7)%5),1.3,0,TAU);g.fill();}
+ g.fillStyle='#5e5854';g.beginPath();g.moveTo(-6,-15);g.lineTo(-14,-24);g.lineTo(-18,-14);g.closePath();g.fill();g.beginPath();g.moveTo(-26,-11);g.lineTo(-32,-17);g.lineTo(-34,-9);g.closePath();g.fill();
+ g.save();g.translate(14,10);g.rotate(0.7+w);g.beginPath();g.ellipse(-4,4,10,4,0,0,TAU);g.fill();g.restore();
+ g.strokeStyle='rgba(60,56,54,.5)';g.lineWidth=1.2;for(let i=0;i<3;i++){g.beginPath();g.moveTo(24-i*4,-4);g.lineTo(23-i*4,4);g.stroke();}
+ eye(g,38,-5,2.6);g.strokeStyle='#4a4440';g.lineWidth=1.5;g.beginPath();g.arc(44,4,5,0.2,Math.PI-0.8);g.stroke();
+ g.fillStyle='rgba(255,140,160,.35)';g.beginPath();g.arc(38,2,3,0,TAU);g.fill();g.restore();}
+function drawMayfly(g,t,s){g.save();g.scale(s,s);const f=Math.sin(t*12)*0.15;
+ g.strokeStyle='#8a6a3a';g.lineWidth=1;g.beginPath();for(let i=-1;i<=1;i++){g.moveTo(-10,0);g.lineTo(-26,-3+i*4);}g.stroke();
+ g.fillStyle='#b8904a';g.beginPath();g.ellipse(0,0,11,2.6,-0.15,0,TAU);g.fill();g.beginPath();g.arc(11,-1,2.6,0,TAU);g.fill();
+ g.fillStyle='rgba(230,240,255,.85)';g.save();g.rotate(f);g.beginPath();g.moveTo(2,-1);g.quadraticCurveTo(-2,-20,6,-24);g.quadraticCurveTo(10,-12,5,-1);g.closePath();g.fill();g.restore();
+ g.strokeStyle='rgba(140,150,170,.6)';g.lineWidth=0.7;g.beginPath();g.moveTo(3,-2);g.lineTo(5,-20);g.stroke();
+ eye(g,12,-1.4,1);g.restore();}
+function drawSandeel(g,t,s){g.save();g.scale(s,s);g.strokeStyle='#c8d8ea';g.lineWidth=4.5;g.lineCap='round';g.beginPath();for(let i=0;i<=8;i++){const x=12-i*3.4,y=Math.sin(t*10-i*0.8)*2;i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+ g.strokeStyle='#5a78a0';g.lineWidth=1.6;g.beginPath();for(let i=0;i<=8;i++){const x=12-i*3.4,y=Math.sin(t*10-i*0.8)*2-1.5;i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+ g.fillStyle='#1f2340';g.beginPath();g.arc(10,-0.5,1.2,0,TAU);g.fill();g.restore();}
+function drawHeron(g,t,s){g.save();g.scale(s,s);g.fillStyle='rgba(120,130,150,.95)';g.strokeStyle='rgba(120,130,150,.95)';g.lineWidth=3;g.lineCap='round';
+ g.beginPath();g.moveTo(-4,0);g.lineTo(-6,60);g.moveTo(6,0);g.lineTo(8,60);g.stroke();
+ g.beginPath();g.ellipse(0,-12,20,13,-0.2,0,TAU);g.fill();g.lineWidth=5;g.beginPath();g.moveTo(14,-18);g.quadraticCurveTo(26,-30,16,-42);g.quadraticCurveTo(10,-52,20,-56);g.stroke();
+ g.beginPath();g.arc(22,-56,6,0,TAU);g.fill();g.fillStyle='#e8c05a';g.beginPath();g.moveTo(26,-58);g.lineTo(46,-54);g.lineTo(26,-53);g.closePath();g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(23,-58,1.8,0,TAU);g.fill();g.restore();}
+function drawFoodS(g,p){const x=p.x+Math.sin(T*0.9+p.ph)*4,y=p.y+Math.cos(T*0.7+p.ph)*3,sea=regIdx(p.x)>=2;g.save();g.translate(x,y);
+ const hg=g.createRadialGradient(0,0,2,0,0,24);hg.addColorStop(0,'rgba(255,250,230,.35)');hg.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=hg;g.beginPath();g.arc(0,0,24,0,TAU);g.fill();
+ g.scale(Math.cos(p.ph)>0?1:-1,1);g.rotate(Math.sin(T*2+p.ph)*0.2);
+ if(sea){if(p.s===2){drawSandeel(g,T+p.ph,0.8);}else{g.fillStyle='rgba(255,150,140,.85)';g.beginPath();g.ellipse(0,0,9,3.4,0,0,TAU);g.fill();g.strokeStyle='rgba(255,170,160,.9)';g.lineWidth=1;g.beginPath();for(let i=0;i<4;i++){g.moveTo(-4+i*3,2);g.lineTo(-5+i*3,7+Math.sin(T*8+i)*1);}g.moveTo(8,-1);g.quadraticCurveTo(14,-8,16,-6);g.stroke();eye(g,7,-1,1.1);}}
+ else if(p.s===1){g.fillStyle='#a8a090';g.beginPath();g.arc(0,0,7,0.6,TAU-0.6);g.lineTo(0,0);g.closePath();g.fill();g.strokeStyle='#7a7468';g.lineWidth=1;for(let i=0;i<4;i++){g.beginPath();g.arc(0,0,7,-1.6+i*0.7,-1.2+i*0.7);g.stroke();}eye(g,5,-3,1);}
+ else{g.fillStyle='#9a7a4a';g.beginPath();g.ellipse(0,0,8,2.8,0,0,TAU);g.fill();g.beginPath();g.arc(8,0,2.2,0,TAU);g.fill();g.strokeStyle='#7a5a2a';g.lineWidth=1;g.beginPath();for(let i=-1;i<=1;i++){g.moveTo(-7,0);g.lineTo(-14,i*3+Math.sin(T*6)*1);}for(let i=0;i<3;i++){g.moveTo(-3+i*3,1);g.lineTo(-4+i*3,5);}g.stroke();eye(g,8.5,-0.6,0.9);}
+ g.restore();}
+
+/* ---------- props ---------- */
+function pPebbles(g,seed){const r=mulberry32(seed),cols=['#a8a090','#c8b07a','#8a8f98','#b4785a','#9aa88a','#d0c4a8'];for(let i=0;i<9;i++){const x=-34+r()*68,w=7+r()*10,h=5+r()*6;g.fillStyle=fc(cols[(r()*cols.length)|0]);g.beginPath();g.ellipse(x,-h*0.6,w,h,r()*0.6-0.3,0,TAU);g.fill();g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(x-w*0.3,-h,w*0.35,h*0.3,0,0,TAU);g.fill();}}
+function pLog(g,seed){const r=mulberry32(seed);g.save();g.rotate(-0.08+r()*0.16);g.fillStyle=fc('#6a5038');if(g.roundRect){g.beginPath();g.roundRect(-70,-20,140,20,10);g.fill();}else g.fillRect(-70,-20,140,20);
+ g.fillStyle=fc('#8a6a48');g.beginPath();g.ellipse(70,-10,6,10,0,0,TAU);g.fill();g.strokeStyle=fc('#5a4028');g.lineWidth=1.2;g.beginPath();g.ellipse(70,-10,3,6,0,0,TAU);g.stroke();
+ g.fillStyle=fc('#6fa060');for(let i=0;i<7;i++){g.beginPath();g.ellipse(-60+i*18,-20,8,3,0,0,TAU);g.fill();}g.restore();}
+function pMossRock(g,seed){const r=mulberry32(seed),w=40+r()*40,h=24+r()*28;g.fillStyle=pc(pal.rk2);g.beginPath();g.ellipse(0,-h*0.45,w,h,0,Math.PI,TAU);g.fill();g.fillStyle=pc(pal.rk1);g.beginPath();g.ellipse(-w*0.2,-h*0.6,w*0.6,h*0.6,0,Math.PI,TAU);g.fill();g.fillStyle=fc('#6fa060');g.beginPath();g.ellipse(-w*0.1,-h*0.95,w*0.55,h*0.18,0,0,TAU);g.fill();}
+function pMussels(g,seed){const r=mulberry32(seed);for(let i=0;i<4;i++){g.save();g.translate(-20+i*13,-2);g.rotate(-0.6+r()*0.4);g.fillStyle=fc('#3a2c24');g.beginPath();g.ellipse(0,-6,4,9,0,0,TAU);g.fill();g.restore();}}
+Object.assign(PROP,{pebbles:pPebbles,log:pLog,mossrock:pMossRock,mussels:pMussels});
+
+/* ---------- tiles ---------- */
+function genBgS(li,i){const Ly=LAYERS[li],r=mulberry32(hash3(i,li,277)),o=[],x=(i+0.2+r()*0.6)*Ly.T,wx=x/Ly.p,reg=REGIONS[regIdx(wx)].id,seed=(r()*1e9)|0,sc=0.75+r()*0.7,d=depthAt(wx);
+ if(li===0){if(reg==='fjord'&&r()<0.7)o.push({kind:'seamount',x,y:d,ref:d,sc:0.6+r()*0.5,seed});else if(reg==='north'&&r()<0.6)o.push({kind:'berg',x,y:200+r()*500,ref:900,sc,seed});else if((reg==='sea'||reg==='faroe')&&r()<0.5)o.push({kind:'frock',x,y:500+r()*900,ref:900,sc,seed});}
+ else{if((reg==='river'||reg==='gravel')&&r()<0.55)o.push({kind:'mossrock',x,y:d,ref:d,sc:1.6+r(),seed});if(reg==='fjord'&&r()<0.6)o.push({kind:'kelp',x,y:d,ref:d,sc:2+r(),seed});}
+ return o;}
+function genFloorS(i){const TT=420,r=mulberry32(hash3(i,5,299)),x0=i*TT,reg=REGIONS[regIdx(x0+TT/2)].id,o=[],tr=[];
+ const add=k=>{const x=x0+r()*TT;o.push({kind:k,x,y:floorY(x)+6,seed:(r()*1e9)|0,sc:0.8+r()*0.5});};
+ switch(reg){
+  case 'gravel':add('pebbles');add('pebbles');if(r()<0.7)add('pebbles');if(r()<0.6)add('grass');if(r()<0.4)add('mossrock');if(r()<0.4)add('mussels');break;
+  case 'river':add('pebbles');if(r()<0.7)add('pebbles');if(r()<0.7)add('grass');if(r()<0.5)add('mossrock');if(r()<0.35)add('log');if(r()<0.25)add('mussels');break;
+  case 'fjord':if(r()<0.8)add('kelp');if(r()<0.6)add('rock');if(r()<0.4)add('anemone');if(r()<0.3)add('star');if(r()<0.4)add('pebbles');break;
+  case 'north':if(r()<0.5)add('rock');if(r()<0.4)add('icecrys');if(r()<0.3)add('anemone');break;
+  default:if(r()<0.5)add('rock');if(r()<0.4)add('kelp');if(r()<0.3)add('star');if(r()<0.3)add('anemone');
+ }
+ if(x0>XMIN&&x0<XMAX&&r()<0.4){const x=x0+r()*TT,ks={gravel:['pearl','gem'],river:['pearl','gem'],fjord:['shell'],sea:['shell','star'],faroe:['shell','star'],north:['crystal']}[reg]||['shell'];tr.push({id:'t'+i,kind:ks[(r()*ks.length)|0],x,y:floorY(x)-24});}
+ return{o,tr};}
+function genFloesS(i){const TT=900,r=mulberry32(hash3(i,9,313)),x=(i+0.2+r()*0.6)*TT;if(x>19600&&r()<0.6)return[{x,w:160+r()*260,h:12+r()*14,d:40+r()*70,seed:(r()*1e9)|0}];return[];}
+
+/* ---------- sky ---------- */
+function ridgeS(sy0,base,amp,f,col,par,seed,snow){X.fillStyle=col;X.beginPath();X.moveTo(0,sy0);const off=cam.x*cam.zoom*par;
+ for(let x=0;x<=W+40;x+=20){const wx=(x+off)*f+seed;const h=base+amp*(0.55*Math.abs(Math.sin(wx*0.9))+0.3*Math.abs(Math.sin(wx*2.3+1))+0.15*Math.sin(wx*5.1));X.lineTo(x,sy0-Math.min(h,sy0*0.9));}
+ X.lineTo(W,sy0);X.closePath();X.fill();
+ if(snow){X.fillStyle='rgba(255,255,255,.85)';for(let x=0;x<=W+40;x+=20){const wx=(x+off)*f+seed;const h=base+amp*(0.55*Math.abs(Math.sin(wx*0.9))+0.3*Math.abs(Math.sin(wx*2.3+1))+0.15*Math.sin(wx*5.1));if(h>base+amp*0.62){const y=sy0-Math.min(h,sy0*0.9);X.beginPath();X.moveTo(x-9,y+10);X.lineTo(x,y);X.lineTo(x+9,y+10);X.closePath();X.fill();}}}}
+function spruceRow(sy0,h,col,par,gap,seed){X.fillStyle=col;const off=((cam.x*cam.zoom*par)%gap+gap)%gap;for(let x=-gap;x<=W+gap;x+=gap){const k=Math.floor((x+cam.x*cam.zoom*par)/gap)+seed,r=mulberry32(k*7919)(),th=h*(0.6+r*0.6),xx=x-off+(r-0.5)*gap*0.5;
+ X.beginPath();X.moveTo(xx,sy0-th);X.lineTo(xx+th*0.22,sy0-th*0.55);X.lineTo(xx+th*0.12,sy0-th*0.55);X.lineTo(xx+th*0.3,sy0-th*0.2);X.lineTo(xx+th*0.15,sy0-th*0.2);X.lineTo(xx+th*0.34,sy0);X.lineTo(xx-th*0.34,sy0);X.lineTo(xx-th*0.15,sy0-th*0.2);X.lineTo(xx-th*0.3,sy0-th*0.2);X.lineTo(xx-th*0.12,sy0-th*0.55);X.lineTo(xx-th*0.22,sy0-th*0.55);X.closePath();X.fill();}}
+function drawSkyS(sy0){
+ const night=skyAt(cam.x,'night'),forest=skyAt(cam.x,'forest'),fjord=skyAt(cam.x,'fjord'),isle=skyAt(cam.x,'isle'),aur=skyAt(cam.x,'aurora');
+ if(night>0){for(const s of skyStars){X.fillStyle=`rgba(255,255,240,${night*(0.5+0.5*Math.sin(T*2+s.ph))})`;X.beginPath();X.arc(s.x*W,s.y*sy0*0.85,s.r,0,TAU);X.fill();}}
+ if(aur>0){X.globalCompositeOperation='lighter';for(let k=0;k<3;k++){const ag=X.createLinearGradient(0,sy0*0.05,0,sy0*0.75);ag.addColorStop(0,'rgba(120,255,180,0)');ag.addColorStop(0.5,`rgba(${k===1?'190,120,255':'110,255,190'},${0.3*aur})`);ag.addColorStop(1,'rgba(120,255,180,0)');X.fillStyle=ag;X.beginPath();
+  for(let x=0;x<=W+30;x+=30){const y=sy0*(0.12+k*0.12)+Math.sin(x*0.004+T*0.35+k*2)*sy0*0.08;x===0?X.moveTo(x,y):X.lineTo(x,y);}for(let x=W+30;x>=0;x-=30){const y=sy0*(0.12+k*0.12)+Math.sin(x*0.004+T*0.35+k*2)*sy0*0.08+sy0*0.28+Math.sin(x*0.01+T+k)*12;X.lineTo(x,y);}X.closePath();X.fill();}X.globalCompositeOperation='source-over';}
+ const sun=1-night;if(sun>0){X.globalAlpha=sun;const sx=W*0.78,sy=sy0-Math.min(sy0*0.62,170);const sg=X.createRadialGradient(sx,sy,0,sx,sy,120);sg.addColorStop(0,'rgba(255,250,220,1)');sg.addColorStop(0.25,'rgba(255,240,190,0.9)');sg.addColorStop(0.3,'rgba(255,240,190,0.35)');sg.addColorStop(1,'rgba(255,240,190,0)');X.fillStyle=sg;X.beginPath();X.arc(sx,sy,120,0,TAU);X.fill();
+  X.fillStyle='rgba(255,255,255,0.85)';for(let i=0;i<4;i++){const cx=(((i*420-cam.x*cam.zoom*0.05+T*6)%(W+400))+W+400)%(W+400)-200,cy=sy0-60-(i%3)*Math.min(60,sy0*0.22);if(cy<20)continue;X.beginPath();X.ellipse(cx,cy,60,16,0,0,TAU);X.ellipse(cx+30,cy-11,34,16,0,0,TAU);X.ellipse(cx-34,cy-6,28,13,0,0,TAU);X.fill();}X.globalAlpha=1;}
+ if(forest>0){X.globalAlpha=forest;ridgeS(sy0,70,110,0.004,rgb(mixc(pal.rk1,pal.sky2,0.45)),0.03,3,true);ridgeS(sy0,40,60,0.007,rgb(mixc(pal.rk2,pal.sky2,0.35)),0.06,9,false);
+  spruceRow(sy0,70,rgb(mixc([46,84,64],pal.sky2,0.3)),0.1,46,1);spruceRow(sy0,52,rgb(mixc([34,66,50],pal.sky2,0.12)),0.16,38,5);
+  X.fillStyle='#f4f0e6';const off=((cam.x*cam.zoom*0.16)%180+180)%180;for(let x=-180;x<W+180;x+=180){const xx=x-off+60;X.fillRect(xx,sy0-58,3,58);X.fillStyle='#4a8a50';X.beginPath();X.ellipse(xx+1,sy0-60,12,16,0,0,TAU);X.fill();X.fillStyle='#f4f0e6';}X.globalAlpha=1;}
+ if(fjord>0){X.globalAlpha=fjord;ridgeS(sy0,90,150,0.0035,rgb(mixc(pal.rk2,pal.sky2,0.3)),0.04,21,true);
+  const off=((cam.x*cam.zoom*0.04)%700+700)%700;for(let x=-700;x<W+700;x+=700){const xx=x-off+300,ht=Math.min(sy0*0.85,200);X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=3;X.beginPath();X.moveTo(xx,sy0-ht);X.quadraticCurveTo(xx+6,sy0-ht*0.5,xx+2,sy0);X.stroke();}
+  ridgeS(sy0,30,40,0.009,rgb(mixc([40,74,70],pal.sky2,0.15)),0.1,31,false);X.globalAlpha=1;}
+ if(isle>0){X.globalAlpha=isle;for(let k=0;k<3;k++){const per=W*1.4,bx=(((k*W*0.6-cam.x*cam.zoom*0.04)%per)+per)%per-W*0.2,h=Math.min(sy0*0.75,90+k*30),w=170+k*60;
+   X.fillStyle=rgb(mixc([60,70,74],pal.sky2,0.35+k*0.1));X.beginPath();X.moveTo(bx-w,sy0);X.lineTo(bx-w*0.8,sy0-h*0.9);X.lineTo(bx-w*0.2,sy0-h);X.lineTo(bx+w*0.5,sy0-h*0.85);X.lineTo(bx+w,sy0);X.closePath();X.fill();
+   X.fillStyle=rgb(mixc([92,150,90],pal.sky2,0.3+k*0.1));X.beginPath();X.moveTo(bx-w*0.8,sy0-h*0.9);X.lineTo(bx-w*0.2,sy0-h);X.lineTo(bx+w*0.5,sy0-h*0.85);X.lineTo(bx+w*0.45,sy0-h*0.75);X.lineTo(bx-w*0.75,sy0-h*0.8);X.closePath();X.fill();}
+  X.fillStyle='#22242c';for(let i=0;i<6;i++){const px=((i*190+T*40)%(W+100))-50,py=sy0*0.3+Math.sin(T*2+i)*14+i*8;X.beginPath();X.ellipse(px,py,5,3,0,0,TAU);X.fill();X.beginPath();X.moveTo(px-2,py);X.lineTo(px-8,py-5+Math.sin(T*20+i)*4);X.lineTo(px+2,py);X.fill();}X.globalAlpha=1;}
+}
+
+/* ---------- waterfalls ---------- */
+let fallsToast=0;
+function fallsPhys(){if(world!=='salmon'||mode!=='play')return;for(const fx of FALLS){const r=fx+30,l=fx-34;
+  if(wh.px>=r&&wh.x<r&&wh.y>-60){wh.x=r;wh.vx=Math.abs(wh.vx)*0.3+40;if(Math.random()<0.5)burst(wh.x,wh.y,6,[235,250,255]);if(T>fallsToast){fallsToast=T+6;toast(lang==='hu'?'Túl magas! Gyorsíts 💨, és ugorj ki a vízből! ⬆':'Too high! Speed up 💨 and leap out of the water! ⬆',2600);}}
+  if(wh.px<=l&&wh.x>l&&wh.y>-60){wh.x=l;wh.vy=Math.min(wh.vy,-460);if(wh.y<40){wh.vy=-520;wh.vx=Math.max(wh.vx,280);wh.x=l+1;wh.y=-62;splashSmall(l);if(T>fallsToast){fallsToast=T+6;toast(lang==='hu'?'Hujjá! Lecsúsztál a vízesésen! 🌊':'Wheee! Down the waterfall! 🌊',2000);}}}}}
+function drawFalls(){if(world!=='salmon')return;const z=cam.zoom,x0=cam.x-W/2/z-200,x1=cam.x+W/2/z+200;
+ for(const fx of FALLS){if(fx<x0||fx>x1)continue;const fl=floorY(fx)+20;
+  X.fillStyle=rgb(pal.rk2);X.beginPath();X.moveTo(fx-120,fl);X.quadraticCurveTo(fx-96,fl*0.55,fx-60,fl*0.3);X.quadraticCurveTo(fx-44,-30,fx-40,-62);X.quadraticCurveTo(fx-30,-80,fx-6,-76);X.quadraticCurveTo(fx+16,-74,fx+22,-58);X.quadraticCurveTo(fx+40,fl*0.35,fx+70,fl*0.6);X.quadraticCurveTo(fx+100,fl*0.8,fx+120,fl);X.closePath();X.fill();
+  X.fillStyle=rgb(pal.rk1);X.beginPath();X.moveTo(fx-120,fl);X.quadraticCurveTo(fx-96,fl*0.55,fx-60,fl*0.3);X.quadraticCurveTo(fx-44,-30,fx-40,-62);X.quadraticCurveTo(fx-32,-78,fx-16,-77);X.quadraticCurveTo(fx-30,fl*0.4,fx-50,fl);X.closePath();X.fill();
+  X.fillStyle='rgba(255,255,255,.08)';for(let i=0;i<5;i++){X.beginPath();X.ellipse(fx-70+i*34,fl*(0.45+0.1*(i%2)),26,14,0.3,0,TAU);X.fill();}
+  X.fillStyle='rgba(111,170,96,.9)';X.beginPath();X.ellipse(fx-14,-77,26,5,0,0,TAU);X.fill();
+  const wg=X.createLinearGradient(fx,-78,fx,0);wg.addColorStop(0,'rgba(235,250,255,.95)');wg.addColorStop(1,'rgba(200,235,250,.75)');X.fillStyle=wg;X.beginPath();X.moveTo(fx-30,-78);X.quadraticCurveTo(fx+10,-84,fx+26,-62);X.quadraticCurveTo(fx+44,-30,fx+52,0);X.lineTo(fx+30,0);X.quadraticCurveTo(fx+22,-34,fx+8,-60);X.quadraticCurveTo(fx-10,-72,fx-30,-70);X.closePath();X.fill();
+  X.strokeStyle='rgba(255,255,255,.8)';X.lineWidth=2;for(let i=0;i<5;i++){const o=((T*120+i*20)%80);X.beginPath();X.moveTo(fx+12+i*3,-60+o*0.6);X.lineTo(fx+16+i*3,-52+o*0.6);X.stroke();}
+  X.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<9;i++){const a=T*3+i,rr=8+((i*7)%10);X.beginPath();X.arc(fx+42+Math.cos(a)*14,-2+Math.sin(a*1.3)*4,rr*0.5,0,TAU);X.fill();}}}
+
+/* ---------- salmon tasks ---------- */
+function finishStep(s){stepBusy=true;const done=()=>{reward(s);if(s.lesson)addLesson(s);if(s.flag)flags[s.flag]=true;next();};
+ if(s.lines){const cm=s.come&&npcs[s.come];if(cm&&!isSurf(s.come))cm.goHome=[wh.x+(wh.vx<0?-1:1)*(wh.len*0.6+110),clamp(wh.y,80,floorY(wh.x)-80)];setTimeout(()=>startDialog(s.lines,()=>{if(cm)delete cm.goHome;done();}),700);}else setTimeout(done,500);}
+function nearG(s){const g=s.near&&npcs[s.near];return g?[g.hx,Math.max(150,typeof g.hy==='number'?g.hy:200)]:[wh.x,wh.y];}
+const STEPX={
+ hatch:{begin(s){q.k=0;q.wig=0;q.ex=wh.x;q.ey=wh.y;},tap(s){q.k++;q.wig=1;tone(SCALES[curReg][q.k%5],0.3,'sine',0.06);burst(wh.x,wh.y,8,[255,220,170]);if(q.k>=s.n){burst(wh.x,wh.y,40,[255,210,160]);chime();finishStep(s);}},
+  quest(s,dt){wh.x=q.ex;wh.y=q.ey;wh.vx=wh.vy=0;wh.ang=0;q.wig=Math.max(0,(q.wig||0)-dt*2);},goal(s){return`${lang==='hu'?'Koppints a képernyőre, hogy kibújj a tojásból!':'Tap the screen to wiggle out of the egg!'} (${q.k||0}/${s.n})`;},target(){return null;}},
+ shelter:{begin(s){const [gx]=nearG(s);q.spots=[-340,0,340].map(d=>{const x=gx+d;return{x,y:floorY(x)-34};});q.k=0;q.ph='calm';q.t=0;q.sx=0;},
+  quest(s,dt){q.t+=dt;const z=cam.zoom,L0=cam.x-W/2/z-260,R0=cam.x+W/2/z+260;
+   if(q.ph==='calm'){q.sx=L0;if(q.t>2.6){q.ph='warn';q.t=0;tone(220,0.6,'sine',0.05);}}
+   else if(q.ph==='warn'){q.sx=lerp(L0,wh.x,clamp(q.t/2.4,0,1));if(q.t>2.4){q.ph='pass';q.t=0;const safe=q.spots.some(p=>dist(p.x,p.y,wh.x,wh.y)<95+wh.len*0.3);q.safe=safe;if(safe){q.k++;chime();toast(lang==='hu'?'Ügyes! Nem vett észre! 🪨':'Well done! It didn’t see you! 🪨',1800);}else{thud();toast(lang==='hu'?'Hú, épp csak elkerült! Legközelebb bújj a kő alá!':'Phew, just missed! Next time hide under a stone!',2200);}}}
+   else if(q.ph==='pass'){q.sx=lerp(wh.x,R0,clamp(q.t/1.6,0,1));if(q.t>1.6){q.ph='calm';q.t=0;if(q.k>=s.n){q.ph='done';finishStep(s);}}}},
+  draw(s){if(!q.spots)return;for(const p of q.spots){X.save();X.translate(p.x,p.y+30);X.fillStyle=rgb(pal.rk2);X.beginPath();X.moveTo(-80,0);X.quadraticCurveTo(-70,-74,0,-78);X.quadraticCurveTo(70,-74,80,0);X.lineTo(46,0);X.quadraticCurveTo(40,-34,0,-36);X.quadraticCurveTo(-40,-34,-46,0);X.closePath();X.fill();X.fillStyle=rgb(pal.rk1);X.beginPath();X.ellipse(-24,-60,34,12,-0.2,0,TAU);X.fill();X.fillStyle='rgba(111,170,96,.85)';X.beginPath();X.ellipse(-6,-76,40,6,0,0,TAU);X.fill();
+    if(q.ph==='warn'){X.strokeStyle=`rgba(255,240,170,${0.5+0.4*Math.sin(T*8)})`;X.lineWidth=5;X.beginPath();X.arc(0,-20,60,Math.PI,TAU);X.stroke();}X.restore();}
+   if(q.ph==='warn'||q.ph==='pass'){const a=q.ph==='warn'?clamp(q.t/2.4,0,1):1-clamp(q.t/1.6,0,1);const sg=X.createRadialGradient(q.sx,0,10,q.sx,0,260);sg.addColorStop(0,`rgba(20,30,40,${0.42*a+0.1})`);sg.addColorStop(1,'rgba(20,30,40,0)');X.fillStyle=sg;X.fillRect(q.sx-260,0,520,floorY(q.sx));X.save();X.translate(q.sx,-60);drawHeron(X,T,1.5);X.restore();}},
+  goal(s){return(q.ph==='warn'?(lang==='hu'?'⚠️ Jön a gém árnyéka! Gyorsan a kő alá!':'⚠️ The heron’s shadow is coming! Hide under a stone!'):(s.goal?tx(s.goal):''))+` (${q.k||0}/${s.n})`;},
+  target(s){if(q.ph!=='warn'||!q.spots)return null;let b=q.spots[0],bd=1e9;for(const p of q.spots){const d=dist(p.x,p.y,wh.x,wh.y);if(d<bd){bd=d;b=p;}}return{x:b.x,y:b.y,icon:'🪨'};}},
+ insects:{begin(s){q.k=0;q.fly=null;q.cd=0.6;},
+  quest(s,dt){const [gx]=nearG(s);if(!q.fly){q.cd-=dt;if(q.cd<=0){let x=clamp(wh.x+rnd(-420,420),gx-900,gx+900);q.fly={x,t:0,life:5.5};}}
+   else{const f=q.fly;f.t+=dt;if(wh.y<75&&Math.abs(wh.x-f.x)<55+wh.len*0.45){q.k++;tone(SCALES[curReg][q.k%5]*2,0.4,'triangle',0.08);burst(f.x,0,16,[255,240,190]);splashSmall(f.x);q.fly=null;q.cd=0.9;if(q.k>=s.n)finishStep(s);}else if(f.t>f.life){q.fly=null;q.cd=0.5;}}},
+  draw(s){const f=q.fly;if(!f)return;const a=clamp(f.t*3,0,1)*clamp((f.life-f.t)*2,0,1);X.save();X.globalAlpha=a;for(let i=0;i<3;i++){const rr=((T*30+i*20)%60)+8;X.strokeStyle=`rgba(255,255,255,${0.6-rr/120})`;X.lineWidth=2;X.beginPath();X.ellipse(f.x,2,rr,rr*0.22,0,0,TAU);X.stroke();}
+   X.translate(f.x,-6);drawMayfly(X,T,1.6);X.restore();const pr=1-f.t/f.life;X.strokeStyle='rgba(255,240,170,.9)';X.lineWidth=4;X.beginPath();X.arc(f.x,-14,30,-Math.PI/2,-Math.PI/2+pr*TAU);X.stroke();},
+  goal(s){return`${s.goal?tx(s.goal):''} (${q.k||0}/${s.n})`;},target(){return q.fly?{x:q.fly.x,y:-10,icon:'⬆'}:null;}},
+ tag:{begin(s){q.t=0;q.pause=1.5;const n=npcs[s.npc];n.goHome=[n.x,n.y];},
+  quest(s,dt){const n=npcs[s.npc];if(!n)return;if(q.pause>0){q.pause-=dt;n.goHome=[n.x,n.y];return;}
+   const sp=(world==='salmon'?180+wh.len*1.8:200)*0.7,a=Math.atan2(wh.y-n.y,wh.x-n.x);n.x+=Math.cos(a)*sp*dt;n.y=clamp(n.y+Math.sin(a)*sp*dt,60,floorY(n.x)-40);n.goHome=[n.x,n.y];n.face=Math.cos(a)<0?-1:1;
+   if(dist(n.x,n.y,wh.x,wh.y)<wh.len*0.4+42){q.t=0;q.pause=1.4;toast(lang==='hu'?'Megvagy! Hihi! Még egyszer!':'Tag, you’re it! Hee hee! Again!',1800);burst(wh.x,wh.y,14,[255,240,200]);}else q.t+=dt;
+   if(q.t>=s.secs){q.done=1;delete n.goHome;chime();finishStep(s);}},
+  goal(s){return`${s.goal?tx(s.goal):''} (${Math.min(s.secs,Math.floor(q.t||0))}/${s.secs} ${lang==='hu'?'mp':'s'})`;},target(){return null;}},
+ imprint:{begin(s){const [gx,gy]=nearG(s);q.cl=[0,1,2].map(i=>{const [x,y]=rndWater(gx-500+i*420,gy,0,160);return{x,y,got:false,ph:rnd(TAU)};});},
+  quest(s,dt){for(const c of q.cl){c.x+=Math.sin(T*0.4+c.ph)*12*dt;c.y+=Math.cos(T*0.3+c.ph)*8*dt;}},
+  sense(s){for(const c of q.cl)if(!c.got&&dist(c.x,c.y,wh.x,wh.y)<170+wh.len*0.4){c.got=true;burst(c.x,c.y,30,[255,240,180]);chime();toast(lang==='hu'?'Megjegyezted! 👃✨':'Remembered! 👃✨',1600);if(q.cl.every(x=>x.got))finishStep(s);return;}},
+  draw(s){for(const c of q.cl||[]){const a=c.got?0.25:0.75;for(let i=0;i<5;i++){const rr=50+i*14+Math.sin(T*2+i+c.ph)*6;const gg=X.createRadialGradient(c.x+Math.cos(i*1.3+T*0.5)*22,c.y+Math.sin(i*1.7+T*0.4)*16,4,c.x,c.y,rr);gg.addColorStop(0,`rgba(255,${c.got?250:226},${c.got?220:150},${a*0.35})`);gg.addColorStop(1,'rgba(255,230,160,0)');X.fillStyle=gg;X.beginPath();X.arc(c.x,c.y,rr,0,TAU);X.fill();}
+   if(!c.got){X.strokeStyle='rgba(255,250,220,.7)';X.lineWidth=2;X.beginPath();for(let k=0;k<3;k++){const r0=20+k*12;X.arc(c.x,c.y,r0,T*1.5+k,T*1.5+k+2);}X.stroke();}}},
+  goal(s){return`${s.goal?tx(s.goal):''} (${(q.cl||[]).filter(c=>c.got).length}/${s.n})`;},
+  target(){let b=null,bd=1e9;for(const c of q.cl||[]){if(c.got)continue;const d=dist(c.x,c.y,wh.x,wh.y);if(d<bd){bd=d;b=c;}}return b?{x:b.x,y:b.y,icon:'👃'}:null;}},
+ sniff:{begin(s){const [gx,gy]=nearG(s);const ok=(Math.random()*3)|0;q.pl=[0,1,2].map(i=>{const [x,y]=rndWater(gx-560+i*560,Math.max(300,gy),0,120);return{x,y,ok:i===ok,tried:false,hue:['150,220,200','200,190,255','255,226,150'][i]};});},
+  sense(s){for(const p of q.pl)if(!p.tried&&dist(p.x,p.y,wh.x,wh.y)<180+wh.len*0.4){p.tried=true;if(p.ok){p.hue='255,226,150';burst(p.x,p.y,50,[255,230,160]);chime();toast(lang==='hu'?'Ez az! Az otthon illata! 🏠':'That’s it! The smell of home! 🏠',2200);finishStep(s);}else{tone(260,0.5,'sine',0.05);toast(lang==='hu'?'Hmm… ez nem az otthon illata. 🤔':'Hmm… that’s not the smell of home. 🤔',2000);}return;}},
+  draw(s){for(const p of q.pl||[]){const a=p.tried&&!p.ok?0.2:0.6;for(let i=0;i<4;i++){const rr=60+i*16+Math.sin(T*2+i)*6;const gg=X.createRadialGradient(p.x,p.y,4,p.x,p.y,rr);gg.addColorStop(0,`rgba(${p.hue},${a*0.4})`);gg.addColorStop(1,`rgba(${p.hue},0)`);X.fillStyle=gg;X.beginPath();X.arc(p.x+Math.cos(T*0.5+i)*10,p.y+Math.sin(T*0.6+i)*8,rr,0,TAU);X.fill();}}},
+  goal(s){return s.goal?tx(s.goal):'';},target(){let b=null,bd=1e9;for(const p of q.pl||[]){if(p.tried)continue;const d=dist(p.x,p.y,wh.x,wh.y);if(d<bd){bd=d;b=p;}}return b?{x:b.x,y:b.y,icon:'👃'}:null;}},
+ chase:{begin(s){const [gx,gy]=nearG(s);q.it=[];for(let i=0;i<s.n;i++){const [x,y]=rndWater(gx,Math.max(300,gy),200,500);q.it.push({x,y,got:false,a:rnd(TAU),ph:rnd(TAU)});}},
+  quest(s,dt){const base=(world==='salmon'?180+wh.len*1.8:220)*0.62;for(const e of q.it){if(e.got)continue;const d=dist(e.x,e.y,wh.x,wh.y);if(d<300){e.a=angLerp(e.a,Math.atan2(e.y-wh.y,e.x-wh.x)+Math.sin(T*3+e.ph)*0.6,Math.min(1,dt*5));}else e.a+=Math.sin(T+e.ph)*dt;
+    const sp=d<300?base:50;e.x+=Math.cos(e.a)*sp*dt;e.y+=Math.sin(e.a)*sp*dt;const fl=floorY(e.x);if(e.y<70){e.y=70;e.a=Math.abs(e.a);}if(e.y>fl-50){e.y=fl-50;e.a=-Math.abs(e.a);}
+    if(d<wh.len*0.35+40){e.got=true;tone(SCALES[curReg][2]*2,0.4,'triangle',0.08);burst(e.x,e.y,16,[220,240,255]);}}
+   if(q.it.every(e=>e.got)&&!q.done){q.done=1;chime();finishStep(s);}},
+  draw(s){for(const e of q.it||[]){if(e.got)continue;X.save();X.translate(e.x,e.y);X.rotate(e.a);if(Math.cos(e.a)<0)X.scale(1,-1);drawSandeel(X,T+e.ph,1.4);X.restore();}},
+  goal(s){return`${s.goal?tx(s.goal):''} (${(q.it||[]).filter(e=>e.got).length}/${s.n})`;},
+  target(){let b=null,bd=1e9;for(const e of q.it||[]){if(e.got)continue;const d=dist(e.x,e.y,wh.x,wh.y);if(d<bd){bd=d;b=e;}}return b?{x:b.x,y:b.y,icon:'💨'}:null;}},
+ falls:{begin(s){q.seen=wh.x>s.fx+40;},quest(s,dt){if(wh.x>s.fx+40)q.seen=true;if(q.seen&&wh.x<s.fx-90&&!q.done){q.done=1;chime();burst(wh.x,wh.y,30,[235,250,255]);finishStep(s);}},
+  goal(s){return s.goal?tx(s.goal):'';},target(s){return wh.x>s.fx+40||!q.seen?{x:q.seen?s.fx:s.fx+260,y:q.seen?-100:200,icon:q.seen?'⬆':'💨'}:null;}},
+ dig:{begin(s){const [gx]=nearG(s);const x=gx+180;q.sp={x,y:floorY(x)-10};q.k=0;q.side=0;},
+  quest(s,dt){const sp=q.sp,inz=Math.abs(wh.x-sp.x)<170&&wh.y>floorY(sp.x)-230;if(inz){const sd=Math.sign(wh.x-sp.x)||1;if(q.side&&sd!==q.side&&!q.done){q.k++;tone(SCALES[curReg][q.k%5],0.35,'triangle',0.07);for(let i=0;i<10;i++)parts.push({x:sp.x+rnd(-40,40),y:sp.y,vx:rnd(-160,160),vy:-rnd(80,240),life:0,max:rnd(0.6,1),col:[200,180,150],sz:rnd(2.5,5),grav:500});if(q.k>=s.n){q.done=1;chime();finishStep(s);}}q.side=sd;}else q.side=0;},
+  draw(s){const sp=q.sp;if(!sp)return;const k=(q.k||0)/s.n;X.save();X.translate(sp.x,sp.y);X.fillStyle=`rgba(255,240,170,${0.25+0.15*Math.sin(T*3)})`;X.beginPath();X.ellipse(0,4,170,26,0,0,TAU);X.fill();
+   X.fillStyle=`rgba(60,50,40,${0.2+k*0.5})`;X.beginPath();X.ellipse(0,6,40+k*70,6+k*14,0,0,TAU);X.fill();
+   const r=mulberry32(77);for(let i=0;i<14;i++){const a=r()*TAU,d=50+k*60+r()*40;X.fillStyle=['#c8b07a','#a8a090','#b4785a','#d0c4a8'][i%4];X.beginPath();X.ellipse(Math.cos(a)*d,4+Math.sin(a)*8,6,4,0,0,TAU);X.fill();}
+   X.strokeStyle='rgba(255,250,220,.8)';X.lineWidth=3;X.setLineDash([8,8]);X.lineDashOffset=-T*30;X.beginPath();X.moveTo(-150,-40);X.lineTo(150,-40);X.stroke();X.setLineDash([]);X.restore();},
+  goal(s){return`${s.goal?tx(s.goal):''} (${q.k||0}/${s.n})`;},target(){return q.sp?{x:q.sp.x,y:q.sp.y-60,icon:'✦'}:null;}}
+};
+
+/* ---------- free mode ---------- */
+const TQS={gyongyi:['shelter','dig'],rudi:['insects','shelter','falls'],vanda:['tag','falls'],huba:['insects','shelter','falls'],csongi:['imprint','chase'],hanna:['chase','tag'],lujza:['chase','tag'],gedeon:['sniff','imprint']};
+let sLastG=null,sLastT=[];
+const STHANKS=[L('Köszönöm! Igazi hős vagy!','Thank you! You’re a real hero!'),L('Hurrá! Tudtam, hogy számíthatok rád!','Hooray! I knew I could count on you!'),L('Ez csodás! Fogadd el ezt a kis ajándékot!','Wonderful! Please take this little gift!'),L('Te vagy a víz legügyesebb lazaca!','You’re the cleverest salmon in the water!')];
+function okTypeS(t,id){const n=npcs[id];if(t==='falls')return FALLS.some(f=>Math.abs(f-n.hx)<2600);if(t==='insects'||t==='shelter'||t==='dig')return floorY(n.hx)<800;return true;}
+function startFreeS(fg,ft){
+ const G0=Object.keys(TQS).filter(id=>npcs[id]&&npcActive(id));const sc=id=>{const d=npcs[id].hx-wh.x;return Math.abs(d)+(d<-700?2500:0);};
+ const cand=G0.filter(id=>id!==sLastG).sort((a,b)=>sc(a)-sc(b)).slice(0,3);const g=fg||pick(cand);sLastG=g;const gn=npcs[g];
+ let types=TQS[g].filter(t=>okTypeS(t,g));const fresh=types.filter(t=>!sLastT.includes(t));if(fresh.length)types=fresh;if(!types.length)types=['chase'];
+ const t=ft||pick(types);sLastT.push(t);if(sLastT.length>3)sLastT.shift();
+ const rw={kind:pick(['shell','gem','pearl','star']),n:2},th=[[g,pick(STHANKS)]];
+ const meet=l=>({k:'meet',npc:g,goal:L(`${NAMES[g].hu} hív téged! Kövesd a nyilat.`,`${NAMES[g].en} is calling you! Follow the arrow.`),lines:[[g,l]]});
+ let Q;
+ switch(t){
+  case 'shelter':Q=[meet(L('Vigyázz, a gém megint itt jár! Ha jön az árnyéka, bújj a kövek alá!','Watch out, the heron is about again! When its shadow comes, hide under the stones!')),{k:'shelter',n:3,near:g,goal:L('Ha jön az árnyék, bújj a kő alá!','When the shadow comes, hide under a stone!'),lines:th,come:g,reward:rw}];break;
+  case 'dig':Q=[meet(L('A víz homokot sodort a kavicsra. Söpörd tisztára a farkaddal!','The water has washed sand over the gravel. Sweep it clean with your tail!')),{k:'dig',n:5,near:g,goal:L('Söpörj: ússz ide-oda a fénylő kavicsok fölött!','Sweep: swim back and forth over the glowing gravel!'),lines:th,come:g,reward:rw}];break;
+  case 'insects':Q=[meet(L('Kérészek szállnak a vízre! Kapj el ötöt, mielőtt elrepülnek!','Mayflies are landing on the water! Snap five before they fly away!')),{k:'insects',n:5,near:g,goal:L('Kapd el a vízre szálló kérészeket!','Snap the mayflies on the water!'),lines:th,come:g,reward:rw}];break;
+  case 'tag':Q=[meet(L('Fogócska? Én kergetlek, te ússz el előlem tíz másodpercig!','Tag? I’ll chase you, you swim away for ten seconds!')),{k:'tag',npc:g,secs:10,goal:L('Ússz el előle!','Swim away!'),lines:th,come:g,reward:rw}];break;
+  case 'chase':Q=[meet(L('Nézd, milyen fürge halacskák! Elkapod mind a négyet? Gyorsíts a 💨 gombbal!','Look at those quick little fish! Can you catch all four? Speed up with 💨!')),{k:'chase',n:4,near:g,goal:L('Kapd el a fürge halacskákat! 💨','Catch the quick little fish! 💨'),lines:th,come:g,reward:rw}];break;
+  case 'imprint':Q=[meet(L('Illatfelhők úsznak a vízben. Szagold meg mindet 👃, és jegyezd meg őket!','Scent clouds are drifting in the water. Smell them all 👃 and remember them!')),{k:'imprint',n:3,near:g,goal:L('Szagold meg 👃 az illatfelhőket!','Smell 👃 the scent clouds!'),lines:th,come:g,reward:rw}];break;
+  case 'sniff':Q=[meet(L('Három illat közül az egyik az enyém. Kitalálod, melyik? Használd a 👃-t!','One of these three smells is mine. Can you guess which? Use your 👃!')),{k:'sniff',near:g,goal:L('Melyik az igazi? Szagold meg 👃!','Which one is it? Sniff 👃!'),lines:th,come:g,reward:rw}];break;
+  default:{const fx=FALLS.slice().sort((a,b)=>Math.abs(a-gn.hx)-Math.abs(b-gn.hx))[0];Q=[meet(L('Gyakoroljuk az ugrást! Ússz le a vízesés alá, aztán ugord át felfelé!','Let’s practise jumping! Swim down below the waterfall, then leap back up over it!')),{k:'falls',fx,goal:L('Ugord át a vízesést felfelé! 💨⬆','Leap up over the waterfall! 💨⬆'),lines:th,come:g,reward:rw}];}
+ }
+ FQ=Q;fqi=0;startStep();
+}
+function drawPickSalmon(g){g.save();g.translate(112,80);g.rotate(Math.sin(T)*0.08);drawSalmon(g,T*3,1.5,'sea');g.restore();}
+WORLDS.salmon={REGIONS:S_REGIONS,PALS:S_PALS,LEN:S_LEN,STAGES:S_STAGES,S:S_S,CH:S_CH,FIXED_FLOES:{},XMIN:-500,XMAX:23200,CHORDS:S_CHORDS,SCALES:S_SCALES,FREE:Object.keys(TQS)};
+
 /* ================= save / start ================= */
-function saveKey(){return world==='turtle'?'toti-save-v1':'lumi-save-v2';}
+function saveKey(){return world==='turtle'?'toti-save-v1':world==='salmon'?'lazi-save-v1':'lumi-save-v2';}
+const HERO0={whale:'Lumi',turtle:'Toti',salmon:'Lazi'};
 function save(){try{localStorage.setItem(saveKey(),JSON.stringify({step:stepIdx,gen,heroName,stage,chFood,skills,lessons,treasures,magic,got:[...got],flags,freeCount,free:!!FQ||(S[stepIdx]&&S[stepIdx].k==='free'),x:Math.round(wh.x),y:Math.round(Math.max(100,wh.y))}));}catch(e){}}
 function loadSave(){try{return JSON.parse(localStorage.getItem(saveKey()));}catch(e){return null;}}
 function resetWorld(){pl=[];parts=[];rings=[];notes=[];amb=[];fishS=[];bub=[];q={};FQ=null;party=0;wh.vx=wh.vy=0;wh.air=1;}
@@ -2311,12 +2742,12 @@ function beginPlay(){
  mode='play';if(AC)musicBus.gain.setTargetAtTime(0.45,AC.currentTime,1);$('#title').style.opacity=0;setTimeout(()=>$('#title').classList.add('hidden'),800);$('#hud').classList.remove('hidden');hudCache='';regShown=curReg;
 }
 function newGame(){
- resetWorld();stepIdx=0;gen=1;heroName=world==='turtle'?'Toti':'Lumi';stage=0;chFood=0;freeCount=0;skills={song:false,dash:false,wisdom:false};lessons=[];treasures={};magic={};got=new Set();flags={};
- initNpcs();if(world==='turtle'){wh.x=-1050;wh.y=floorY(-1050)-10;wh.ang=0;}else{wh.x=-80;wh.y=950;}cam.x=wh.x;cam.y=wh.y;wh.len=wh.lenT=LEN[0];beginPlay();startStep();
+ resetWorld();stepIdx=0;gen=1;heroName=HERO0[world];stage=0;chFood=0;freeCount=0;skills={song:false,dash:false,wisdom:false};lessons=[];treasures={};magic={};got=new Set();flags={};
+ initNpcs();if(world==='salmon'){wh.x=300;wh.y=floorY(300)-34;wh.ang=0;}else if(world==='turtle'){wh.x=-1050;wh.y=floorY(-1050)-10;wh.ang=0;}else{wh.x=-80;wh.y=950;}cam.x=wh.x;cam.y=wh.y;wh.len=wh.lenT=LEN[0];beginPlay();startStep();
 }
 function continueGame(){
  const s=loadSave();if(!s)return newGame();resetWorld();
- stepIdx=clamp(s.step|0,0,S.length-1);gen=s.gen||1;heroName=s.heroName||(world==='turtle'?'Toti':'Lumi');stage=s.stage|0;skills=Object.assign({song:false,dash:false,wisdom:false},s.skills||{});
+ stepIdx=clamp(s.step|0,0,S.length-1);gen=s.gen||1;heroName=s.heroName||HERO0[world];stage=s.stage|0;skills=Object.assign({song:false,dash:false,wisdom:false},s.skills||{});
  lessons=Array.isArray(s.lessons)?s.lessons:[];treasures=s.treasures||{};magic=s.magic||{};got=new Set(s.got||[]);flags=s.flags||{};freeCount=s.freeCount|0;
  chNeed=calcNeed(S.slice(0,stepIdx+1).map((x,i)=>x.k==='chapter'?i:-1).filter(i=>i>=0).pop()||0);chFood=s.chFood|0;
  initNpcs();wh.x=s.x||0;wh.y=s.y||900;if(world==='turtle'&&floorY(wh.x)<60)wh.y=floorY(wh.x)-10;cam.x=wh.x;cam.y=wh.y;wh.len=wh.lenT=s.free?LEN[freeStage()]:LEN[stage]+(LEN[stage+1]-LEN[stage])*clamp(chFood/chNeed,0,1);
@@ -2325,11 +2756,11 @@ function continueGame(){
  beginPlay();if(s.free&&S[stepIdx].k==='free'){startFree();}else startStep();
 }
 $('#tNew').addEventListener('click',newGame);
-$('#wWhale').addEventListener('click',()=>pickWorld('whale'));$('#wTurtle').addEventListener('click',()=>pickWorld('turtle'));
+$('#wWhale').addEventListener('click',()=>pickWorld('whale'));$('#wSalmon').addEventListener('click',()=>pickWorld('salmon'));$('#wTurtle').addEventListener('click',()=>pickWorld('turtle'));
 $('#tBack').addEventListener('click',()=>{worldChosen=false;$('#worlds').classList.remove('hidden');$('#wActions').classList.add('hidden');refreshTexts();});
-function drawPickers(){for(const [id,w] of [['#wWhale','whale'],['#wTurtle','turtle']]){const cv=$(id+' canvas'),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);const bg=g.createLinearGradient(0,0,0,150);if(w==='whale'){bg.addColorStop(0,'#c4f0e2');bg.addColorStop(1,'#2b7a96');}else{bg.addColorStop(0,'#5fc8f0');bg.addColorStop(1,'#0f3f8a');}g.fillStyle=bg;g.fillRect(0,0,220,150);
+function drawPickers(){for(const [id,w] of [['#wWhale','whale'],['#wTurtle','turtle'],['#wSalmon','salmon']]){const cv=$(id+' canvas'),g=cv.getContext('2d');g.setTransform(1,0,0,1,0,0);const bg=g.createLinearGradient(0,0,0,150);if(w==='salmon'){bg.addColorStop(0,'#a8e6d6');bg.addColorStop(1,'#2f6f78');}else if(w==='whale'){bg.addColorStop(0,'#c4f0e2');bg.addColorStop(1,'#2b7a96');}else{bg.addColorStop(0,'#5fc8f0');bg.addColorStop(1,'#0f3f8a');}g.fillStyle=bg;g.fillRect(0,0,220,150);
  g.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++){g.beginPath();g.arc(20+i*38,30+Math.sin(T*2+i)*8+i%2*20,3,0,TAU);g.fill();}
- if(w==='whale')drawWhale(g,110,80,Math.sin(T)*0.08,150,T*2,mkCols(hex('#4d7fd4'),hex('#fbefe0')),{});else{g.save();g.translate(100,82);g.rotate(Math.sin(T)*0.08);drawTurtle(g,T,1.25,TPAL.logger);g.restore();}}}
+ if(w==='salmon')drawPickSalmon(g);else if(w==='whale')drawWhale(g,110,80,Math.sin(T)*0.08,150,T*2,mkCols(hex('#4d7fd4'),hex('#fbefe0')),{});else{g.save();g.translate(100,82);g.rotate(Math.sin(T)*0.08);drawTurtle(g,T,1.25,TPAL.logger);g.restore();}}}
 $('#tCont').addEventListener('click',continueGame);
 initNpcs();refreshTexts();
 wh.x=0;wh.y=600;cam.x=0;cam.y=600;
@@ -2337,7 +2768,7 @@ wh.x=0;wh.y=600;cam.x=0;cam.y=600;
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;try{update(dt);render();if(mode==='title'&&!worldChosen)drawPickers();}catch(err){console.error(err);}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
-window.__lumi={script:VLINES,pickWorld,dbgDraw:{drawManta},freeT:(g,t)=>{FQ=null;delete npcs.tmp;q={};startFreeT(g,t);},eatN(n){for(let i=0;i<n;i++)eat({x:wh.x,y:wh.y,s:0});},gotoCur(){const c=cur();if(c&&c.region){const r=REGIONS[RID[c.region]];wh.x=r.cx;wh.y=500;cam.x=wh.x;cam.y=500;}},get st(){return{mode,world,stepIdx,gen,stage,wh,npcs,q,flags,cam,FQ,curReg};},get S(){return S;},jump(i){stepIdx=i-1;q={};next();},tp(x,y){wh.x=x;wh.y=y;cam.x=x;cam.y=y;},free(){stepIdx=S.length-1;startFree();},names:chooseName};
+window.__lumi={script:VLINES,pickWorld,dbgDraw:{drawManta},freeT:(g,t)=>{FQ=null;delete npcs.tmp;q={};(world==='salmon'?startFreeS:startFreeT)(g,t);},eatN(n){for(let i=0;i<n;i++)eat({x:wh.x,y:wh.y,s:0});},gotoCur(){const c=cur();if(c&&c.region){const r=REGIONS[RID[c.region]];wh.x=r.cx;wh.y=500;cam.x=wh.x;cam.y=500;}},get st(){return{mode,world,stepIdx,gen,stage,wh,npcs,q,flags,cam,FQ,curReg};},get S(){return S;},jump(i){stepIdx=i-1;q={};next();},tp(x,y){wh.x=x;wh.y=y;cam.x=x;cam.y=y;},free(){stepIdx=S.length-1;startFree();},names:chooseName};
 }
 </script>
 </body>
