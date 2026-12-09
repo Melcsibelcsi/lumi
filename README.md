@@ -22,8 +22,8 @@ Lumi egy bálna, aki az Otthon-öbölben születik. A történet során felnő, 
 
 Toti, a kis álcserepes teknős egy holdfényes éjszakán kel ki Florida homokos partján a tojásból, és első célja, hogy elérje a tengert. A valódi teknősök útját járja végig: a Golf-áramlat kék folyója elviszi a Sargasso-tenger aranyló hínárerdejébe, átvészel egy vihart a nyílt óceánon, eljut a vulkanikus Azori-szigetekig, majd a hazavezető áramlattal a Karib-tengeren át visszatér arra a partra, ahol kikelt. Ott ő maga ás fészket, és a kicsinyével kezdődik újra a nagy kör.
 
-- **Kilenc állomás a valódi útvonal mentén:** floridai homokpart, floridai partvidék, Golf-áramlat, Szargasszó-tenger, nyílt óceán viharral, Azori-szigetek, hazavezető áramlat, Karib-tenger, hazai part.
-- **Új barátok:** szellemrák, barna pelikán, repülőhal, portugál gálya, aranymakréla, szargasszóbékahal, üvegangolna (aki a Dunáig úszik!), kérges teknős, holdhal, kékcápa, ámbráscet, ördögrája, szélvitorlás, papagájhal, lamantin és cserepesteknős.
+- **Kilenc állomás a valódi útvonal mentén:** floridai homokpart, floridai partvidék, Golf-áramlat, Sargasso-tenger, nyílt óceán viharral, Azori-szigetek, hazavezető áramlat, Karib-tenger, hazai part.
+- **Új barátok:** szellemrák, barna pelikán, repülőhal, portugál gálya, aranymakréla, hínárlakó békahal, üvegangolna (aki a Dunáig úszik!), kérges teknős, holdhal, kékcápa, ámbráscet, ördögrája, szélvitorlás, papagájhal, lamantin és cserepesteknős.
 - **Teknős-képességek:** 🧭 mágneses érzék (a teknősök tényleg érzik a Föld mágnesességét), 💨 erős evezés, az áramlat meglovaglása, mély merülés vihar elől, ugrás a ráják módjára, mászás a homokon.
 - **170 új valódi érdekesség** a szereplőkről.
 
