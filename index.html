@@ -970,6 +970,10 @@ function drawTreasure(g,kind,x,y,s){
   case 'key':g.strokeStyle='#ffcf4a';g.lineWidth=4;g.beginPath();g.arc(-7,0,6,0,TAU);g.moveTo(-1,0);g.lineTo(14,0);g.moveTo(9,0);g.lineTo(9,6);g.moveTo(13,0);g.lineTo(13,5);g.stroke();break;
   case 'heart':g.fillStyle='#ff7f9e';g.beginPath();g.moveTo(0,12);g.bezierCurveTo(-18,0,-10,-16,0,-6);g.bezierCurveTo(10,-16,18,0,0,12);g.fill();break;
   case 'egg':g.fillStyle='#fffaf0';g.beginPath();g.ellipse(0,0,10,13,0,0,TAU);g.fill();g.fillStyle='#9fd0ff';[[-3,-4],[4,2],[-1,6],[3,-7]].forEach(p=>{g.beginPath();g.arc(p[0],p[1],1.8,0,TAU);g.fill();});break;
+  case 'snack':g.fillStyle='#ff9fae';g.beginPath();g.moveTo(-10,2);g.quadraticCurveTo(-6,-10,6,-7);g.quadraticCurveTo(12,-3,10,4);g.quadraticCurveTo(0,4,-10,2);g.fill();g.strokeStyle='#e86f86';g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.moveTo(-4+i*4,-6);g.lineTo(-3+i*4,2);g.stroke();}g.strokeStyle='#ffb8c4';g.beginPath();g.moveTo(9,-4);g.quadraticCurveTo(16,-12,18,-8);g.stroke();eye(g,6,-3,1.6);break;
+  case 'jellysnack':g.restore();g.save();g.translate(x,y+Math.sin(T*2+x*0.01)*3);drawJelly(g,T+x,0.32*s,'#d8c8ff');break;
+  case 'velella':g.restore();g.save();g.translate(x,y+Math.sin(T*2+x*0.01)*1.5);drawVelella(g,T+x,0.9*s);break;
+  case 'plastic':g.rotate(Math.sin(T*1.3+x)*0.25);g.fillStyle='rgba(245,248,252,.85)';g.beginPath();g.moveTo(-11,-6);g.lineTo(11,-6);g.quadraticCurveTo(14,8,6,15);g.lineTo(-6,15);g.quadraticCurveTo(-14,8,-11,-6);g.fill();g.strokeStyle='rgba(180,195,215,.9)';g.lineWidth=2;g.beginPath();g.arc(-6,-8,4,Math.PI,0);g.moveTo(10,-8);g.arc(6,-8,4,0,Math.PI,true);g.stroke();g.strokeStyle='rgba(170,185,210,.6)';g.lineWidth=1;g.beginPath();g.moveTo(-4,0);g.lineTo(-2,12);g.moveTo(4,0);g.lineTo(3,11);g.stroke();break;
   case 'babyocto':g.restore();g.save();g.translate(x,y+Math.sin(T*3+x)*4);drawOctopus(g,T+x,0.5*s);break;
  }
  g.fillStyle='rgba(255,255,255,'+(0.5+0.5*Math.sin(T*4+x))+')';g.save();g.translate(9,-11);g.rotate(T);g.fillRect(-1,-5,2,10);g.fillRect(-5,-1,10,2);g.restore();
@@ -1197,7 +1201,8 @@ function startStep(){
  const s=cur();if(!s)return;stepEaten=0;sangFlag=false;stepBusy=false;q={};
  const begin=()=>{stepBusy=false;beginStep(s);updateSkillsUI();};
  if(s.k==='chapter'){if(s.card==='free'){wh.lenT=LEN[3];}setStage(s.stage);stepBusy=true;showCard(s.card,()=>next());return;}
- if(s.k==='say'){stepBusy=true;setTimeout(()=>startDialog(s.lines,()=>{reward(s);if(s.lesson)addLesson(s);if(s.flag)flags[s.flag]=true;next();}),400);return;}
+ if(s.k==='say'){stepBusy=true;const cm=s.come&&npcs[s.come];if(cm&&!isSurf(s.come)){const y=clamp(wh.y,140,floorY(wh.x)-140);cm.goHome=[wh.x+(wh.vx<0?-1:1)*(wh.len*0.6+110),y];}
+  setTimeout(()=>startDialog(s.lines,()=>{if(cm)delete cm.goHome;reward(s);if(s.lesson)addLesson(s);if(s.flag)flags[s.flag]=true;next();}),400);return;}
  if(s.k==='free'){startFree();return;}
  if(s.intro){stepBusy=true;setTimeout(()=>startDialog(s.intro,begin),300);}else begin();
 }
@@ -1206,10 +1211,11 @@ function rndWater(cx,cy,r0,r1){for(let k=0;k<20;k++){const a=rnd(TAU),d=rnd(r0,r
  return[cx,clamp(cy,300,1500)];}
 function beginStep(s){
  const g=s.near&&npcs[s.near];const gx=g?g.hx:wh.x,gy=g?Math.max(400,g.hy):wh.y;
+ const onSand=world==='turtle'&&g&&floorY(gx)<0,sandPt=()=>{const x=clamp(gx+rnd(-450,300),XMIN+150,XMAX-150);return[x,floorY(x)-16];};
  switch(s.k){
-  case 'findnpc':{const n=npcs[s.npc];const [x,y]=rndWater(n.hx,Math.max(500,n.hy),600,900);n.hidden=true;n.hideX=x;n.hideY=y;n.x=x;n.y=y;const oa=rnd(TAU),od=rnd(60,140);q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
-  case 'find':{const [x,y]=rndWater(gx,gy,600,950);const oa=rnd(TAU),od=rnd(60,150);q.item={kind:s.item,x,y,revealed:false,rev:0,carried:false};q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
-  case 'collect':{q.items=[];for(let i=0;i<s.n;i++){const [x,y]=s.far?rndWater(gx,gy,500,1100):rndWater(gx,gy,220,700);q.items.push({kind:s.item,x:s.surface?gx+(i-(s.n-1)/2)*rnd(220,320):x,y:s.surface?8:y,got:false});}break;}
+  case 'findnpc':{const n=npcs[s.npc];const [x,y]=rndWater(n.hx,Math.max(500,n.hy),world==='turtle'?350:600,world==='turtle'?650:900);n.hidden=true;n.hideX=x;n.hideY=y;n.x=x;n.y=y;const oa=rnd(TAU),od=rnd(60,140);q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
+  case 'find':{const [x,y]=onSand?sandPt():rndWater(gx,gy,world==='turtle'?350:600,world==='turtle'?650:950);const oa=rnd(TAU),od=rnd(60,150);q.item={kind:s.item,x,y,revealed:false,rev:0,carried:false};q.ax=x+Math.cos(oa)*od;q.ay=y+Math.sin(oa)*od;q.ar=300;break;}
+  case 'collect':{q.items=[];for(let i=0;i<s.n;i++){const [x,y]=onSand?sandPt():s.far?rndWater(gx,gy,500,1100):rndWater(gx,gy,220,700);if(s.decoy&&i<3){const [dx,dy]=rndWater(gx,gy,220,600);(q.decoys=q.decoys||[]).push({x:dx,y:dy});}q.items.push({kind:s.item,x:s.surface?gx+(i-(s.n-1)/2)*rnd(220,320):x,y:s.surface?8:y,got:false});}break;}
   case 'ride':case 'leap':q.t=0;q.k=0;break;
   case 'bubbles':{const o=npcs[s.npc];q.items=[];for(let i=0;i<s.n;i++){const a=i/s.n*TAU+rnd(0.4),d=rnd(180,440);q.items.push({x:o.x+Math.cos(a)*d,y:clamp(o.y+Math.sin(a)*d,200,floorY(o.x)-150),vx:rnd(-40,40),vy:rnd(-40,40),r:24,ph:rnd(TAU),got:false});}break;}
   case 'race':{const o=npcs[s.npc];q.hoops=[];let x=o.x+(wh.x<o.x?-1:1)*-200,y=clamp(o.y+200,300,1500),a=rnd(TAU);for(let i=0;i<s.n;i++){a+=rnd(-0.8,0.8);x+=Math.cos(a)*360;y=clamp(y+Math.sin(a)*260,260,floorY(x)-200);if(Math.abs(y-260)<1||Math.abs(y-(floorY(x)-200))<1)a=-a;q.hoops.push({x,y,ok:false});}q.k=0;break;}
@@ -1217,6 +1223,9 @@ function beginStep(s){
   case 'fetch':{const x=gx+(Math.random()<0.5?-1:1)*rnd(500,800);q.item={kind:'chest',x,y:floorY(x)-4,open:false};break;}
   case 'escort':{const f=npcs[s.f];if(f){f.follow=false;}break;}
   case 'calm':break;
+  case 'net':q.k=0;q.cd=0;break;
+  case 'rest':{const [x,y]=rndWater(gx,gy,220,420);q.spot={x,y};q.t=0;break;}
+  case 'follow':{const n=npcs[s.npc];q.pts=[];let x=n.x,y=clamp(n.y,300,floorY(n.x)-180);const dir=n.x>XMAX-4000?-1:1;for(let i=0;i<s.n;i++){x+=dir*rnd(380,520);y=clamp(y+rnd(-220,220),260,Math.max(270,floorY(x)-180));q.pts.push({x,y});}q.k=0;n.goHome=[q.pts[0].x,q.pts[0].y];break;}
   case 'bump':q.hitCd=0;break;
   case 'birth':openNames();break;
   case 'party':{party=1;const ids=Object.keys(npcs).filter(id=>npcActive(id)&&id!=='eel');ids.forEach((id,i)=>{const a=i/ids.length*TAU;const n=npcs[id];n.px=wh.x+Math.cos(a)*rnd(380,560);n.py=clamp(wh.y+Math.sin(a)*300,200,1600);});stepBusy=true;setTimeout(()=>startDialog(s.lines,()=>{party=0;next();}),1600);break;}
@@ -1233,6 +1242,9 @@ function stepUpdate(dt){
   case 'dive':if(wh.y>s.depth){chime();next();}break;
   case 'ride':if(curAt(wh.x)*bandF(wh.y)>0.35)q.t+=dt;if(q.t>=s.secs){chime();next();}break;
   case 'leap':if((q.k||0)>=s.n){chime();next();}break;
+  case 'net':if(q.k>=s.n){const t=npcs.tmp;if(t)burst(t.x,t.y,40,[255,240,200]);chime();next();}break;
+  case 'rest':{const sp=q.spot;if(sp&&dist(wh.x,wh.y,sp.x,sp.y)<140+wh.len*0.3&&Math.hypot(wh.vx,wh.vy)<110)q.t+=dt;if(q.t>=s.secs){chime();burst(wh.x,wh.y,30,[255,250,210]);next();}break;}
+  case 'follow':{const n=npcs[s.npc],p=q.pts&&q.pts[q.k];if(!n||!p){next();break;}n.goHome=[p.x,p.y];if(dist(n.x,n.y,p.x,p.y)<90&&dist(wh.x,wh.y,n.x,n.y)<430+wh.len*0.4){q.k++;tone(SCALES[curReg][q.k%5],0.5,'triangle',0.06);if(q.k>=q.pts.length){delete n.goHome;chime();next();}}break;}
   case 'sing':if(sangFlag){giftPlankton();next();}break;
   case 'goto':{const r=REGIONS[RID[s.region]];if(wh.x>r.x0+250&&wh.x<r.x1-250)next();break;}
   case 'meet':case 'talk':case 'findnpc':{const n=npcs[s.npc];if(near(n,s.trig)){stepBusy=true;startDialog(s.lines,()=>{if(q.item&&q.item.carried)q.item=null;afterMeet(s);next();});}break;}
@@ -1268,6 +1280,7 @@ function giftPlankton(){for(let i=0;i<8;i++){const [x,y]=rndWater(wh.x,wh.y,120,
 /* ---------- free mode ---------- */
 let FREE_GIVERS=['turtle','seahorse','octopus','ricsi','marina','tini','csaba','olga','pipi','macko','rezso','dani','pufi','norbi','dragon','mama','fanni'];
 function startFree(){
+ if(world==='turtle')return startFreeT();
  const FS=FREE_SETS[world],near=FREE_GIVERS.filter(id=>npcs[id]&&Math.abs(npcs[id].hx-wh.x)<12000),g=pick(near.length>2?near:FREE_GIVERS),t=(Math.random()*5)|0,rw={kind:pick(world==='turtle'?['shell','gem','pearl','star']:['shell','coin','gem','pearl','star','crystal']),n:2};
  let Q;
  const TH=world==='turtle'?TTHANKS:THANKS,thanks=[[g,pick(TH)]];
@@ -1304,7 +1317,7 @@ function updateSkillsUI(){
  const s=cur(),k=s&&s.k;
  const nearHide=q.ax!==undefined&&dist(wh.x,wh.y,q.ax,q.ay)<q.ar+wh.len&&((q.item&&!q.item.revealed)||(k==='findnpc'));
  $('#sSong').classList.toggle('pulse',k==='sing'||k==='calm'||k==='songspots'||!!nearHide);
- $('#sDash').classList.toggle('pulse',(k==='bubbles'||k==='bump'||k==='leap')&&wh.dashCd<=0);
+ $('#sDash').classList.toggle('pulse',(k==='bubbles'||k==='bump'||k==='leap'||k==='net')&&wh.dashCd<=0);
 }
 
 /* ================= particles ================= */
@@ -1318,7 +1331,7 @@ function s2w(x,y){return[(x-W/2)/cam.zoom+cam.x,(y-H/2)/cam.zoom+cam.y];}
 C.addEventListener('pointerdown',e=>{
  initAudio();if(mode!=='play'||paused())return;
  const [wx,wy]=s2w(e.clientX,e.clientY);
- let best=null,bd=1e9;for(const id in npcs){const n=npcs[id];if(!chatOn||!npcActive(id)||n.hidden||!FACTS[id])continue;const d=dist(wx,wy,n.x,n.y);if(d<npcRad(id)*1.1+30/cam.zoom&&d<bd){bd=d;best=id;}}
+ let best=null,bd=1e9;for(const id in npcs){const n=npcs[id];if(!chatOn||!npcActive(id)||n.hidden||!FACTS[id])continue;const d=dist(wx,wy,n.x,n.y);if(d<npcRad(id)*0.85+18/cam.zoom&&d<bd){bd=d;best=id;}}
  const s=cur();if(best&&!(s&&s.npc===best&&(s.k==='meet'||s.k==='talk'))){startDialog([[best,nextFact(best)]]);return;}
  ptr.down=true;ptr.id=e.pointerId;ptr.x=e.clientX;ptr.y=e.clientY;});
 addEventListener('pointermove',e=>{if(ptr.down&&e.pointerId===ptr.id){ptr.x=e.clientX;ptr.y=e.clientY;}});
@@ -1345,7 +1358,8 @@ function update(dt){
  else{
  wh.vx=lerp(wh.vx,dx*mag*maxSp,Math.min(1,dt*(inAir?0.6:resp)));
  if(inAir)wh.vy+=1100*dt;else wh.vy=lerp(wh.vy,dy*mag*maxSp,Math.min(1,dt*resp));
- if(TW&&!P&&mode==='play'&&wh.y>0)wh.x+=curAt(wh.x)*bandF(wh.y)*240*dt;
+ const calm=cur()&&cur().k==='rest'&&q.spot&&dist(wh.x,wh.y,q.spot.x,q.spot.y)<220;
+ if(TW&&!P&&mode==='play'&&wh.y>0&&!calm)wh.x+=curAt(wh.x)*bandF(wh.y)*240*dt;
  wh.x+=wh.vx*dt;wh.y+=wh.vy*dt;}
  if(TW&&mode==='play'&&!P&&!wh.wasAir&&inAir&&wh.vy<-120&&cur()&&cur().k==='leap'){q.k=(q.k||0)+1;chime();burst(wh.x,0,24,[220,245,255]);}
  if(wh.x<XMIN){wh.x=XMIN;wh.vx=Math.abs(wh.vx)*0.5;if(T>edgeToast){edgeToast=T+5;toast(UIW('edge'));}}
@@ -1469,6 +1483,8 @@ function updateQuest(dt,P,hx,hy){
   if(it.kind==='chest'){if(!it.open&&!P&&dist(wh.x,wh.y,it.x,it.y-20)<90+wh.len*0.4){it.open=true;focusPts([[it.x,it.y-30]],2);chime();burst(it.x,it.y-30,40,[255,230,140]);}}
   else if(it.revealed&&!it.carried){it.rev=Math.min(1,it.rev+dt);if(!P&&dist(it.x,it.y,hx,hy)<50+wh.len*0.2){it.carried=true;chime();burst(it.x,it.y,20,[255,240,250]);}}
   if(it.carried){it.x=lerp(it.x,hx+Math.cos(wh.ang+1.2)*wh.len*0.15,Math.min(1,dt*8));it.y=lerp(it.y,hy+Math.sin(wh.ang+1.2)*wh.len*0.15,Math.min(1,dt*8));}}
+ if(s.k==='net'&&!P){q.cd=Math.max(0,q.cd-dt);const t=npcs.tmp;if(t&&q.cd<=0&&wh.dash>0&&dist(wh.x,wh.y,t.x,t.y)<wh.len*0.5+80){q.k++;q.cd=0.8;shake=5;thud();burst(t.x,t.y,22,[255,250,220]);}}
+ if(s.k==='collect'&&q.decoys&&!P)for(const d of q.decoys){if(!d.warned&&dist(d.x,d.y,wh.x,wh.y)<wh.len*0.4+40){d.warned=1;toast(lang==='hu'?'Ez igazi medúza, azt hagyd! 🪼':'That’s a real jellyfish, leave it! 🪼',2200);}}
  if(s.k==='collect'&&!P)for(const it of (q.items||[])){if(it.got)continue;if(dist(it.x,it.y,hx,hy)<44+wh.len*0.2||dist(it.x,it.y,wh.x,wh.y)<wh.len*0.35){it.got=true;chime();burst(it.x,it.y,16,[255,240,190]);if(TRE[it.kind])treasures[it.kind]=(treasures[it.kind]||0)+1;}}
  if(s.k==='bubbles'){const o=npcs[s.npc];for(const b of (q.items||[])){if(b.got)continue;b.ph+=dt;if(o){const ddx=o.x-b.x,ddy=o.y-b.y,d=Math.hypot(ddx,ddy);if(d>500){b.vx+=ddx/d*60*dt;b.vy+=ddy/d*60*dt;}}
   const dw=dist(b.x,b.y,wh.x,wh.y);if(dw<260){b.vx+=(b.x-wh.x)/dw*70*dt;b.vy+=(b.y-wh.y)/dw*70*dt;}const sp=Math.hypot(b.vx,b.vy);if(sp>110){b.vx*=110/sp;b.vy*=110/sp;}
@@ -1543,6 +1559,12 @@ function drawItemQ(){
  if(q.ax!==undefined&&((q.item&&!q.item.revealed&&q.item.kind!=='chest')||(s.k==='findnpc'&&npcs[s.npc].hidden))){X.save();X.setLineDash([14,12]);X.lineDashOffset=-T*20;X.strokeStyle='rgba(255,255,255,0.6)';X.lineWidth=4/cam.zoom;X.beginPath();X.arc(q.ax,q.ay,q.ar,0,TAU);X.stroke();X.restore();}
  if(q.item){const it=q.item;if(it.kind==='chest')drawChest(X,it.x,it.y,it.open);else if(it.carried)drawTreasure(X,it.kind,it.x,it.y,0.8);else if(it.revealed)drawTreasure(X,it.kind,it.x,it.y,0.6+it.rev*0.9);}
  if(s.k==='collect')for(const it of (q.items||[]))if(!it.got)drawTreasure(X,it.kind,it.x,it.y,1.5);
+ if(s.k==='collect'&&q.decoys)for(const d of q.decoys){X.save();X.translate(d.x,d.y+Math.sin(T+d.x)*6);X.globalAlpha=0.85;drawJelly(X,T+d.x,0.45,'#ffc8e8');X.restore();}
+ if(s.k==='net'){const t=npcs.tmp;if(t){const a=1-q.k/s.n*0.75,r=58*(t.s||0.6)/0.6;X.save();X.translate(t.x,t.y);X.globalAlpha=a;X.strokeStyle='#8a7a5a';X.lineWidth=2.5;X.beginPath();X.arc(0,0,r,0,TAU);X.clip();X.beginPath();for(let i=-6;i<=6;i++){X.moveTo(i*12-r,-r);X.lineTo(i*12+r,r);X.moveTo(i*12+r,-r);X.lineTo(i*12-r,r);}X.stroke();X.restore();X.save();X.globalAlpha=a;X.strokeStyle='#8a7a5a';X.lineWidth=3;X.beginPath();X.arc(t.x,t.y,r,0,TAU);X.stroke();X.restore();}}
+ if(s.k==='rest'&&q.spot){const sp=q.spot,inn=dist(wh.x,wh.y,sp.x,sp.y)<140+wh.len*0.3;X.save();X.translate(sp.x,sp.y);X.strokeStyle=`rgba(255,240,170,${0.55+0.3*Math.sin(T*3)})`;X.lineWidth=6;X.setLineDash([12,10]);X.lineDashOffset=-T*20;X.beginPath();X.arc(0,0,140,0,TAU);X.stroke();X.setLineDash([]);
+  const pr=clamp(q.t/s.secs,0,1);X.strokeStyle='rgba(255,250,220,.95)';X.lineWidth=10;X.beginPath();X.arc(0,0,140,-Math.PI/2,-Math.PI/2+pr*TAU);X.stroke();X.restore();
+  const cx=inn?wh.x:sp.x,cy=inn?wh.y:sp.y;for(let i=0;i<6;i++){const a=T*(1.5+i*0.1)+i;X.save();X.translate(cx+Math.cos(a)*(50+i*6),cy+Math.sin(a)*(32+i*4));X.rotate(a+Math.PI/2);drawFishOne(X,i%2?'#ffd23f':'#7fd0ff','#e0a020',1.1,T*10+i,i%2===0);X.restore();}}
+ if(s.k==='follow'&&q.pts)for(let i=q.k;i<q.pts.length;i++){const p=q.pts[i];X.fillStyle=`rgba(255,250,220,${i===q.k?0.9:0.45})`;X.beginPath();X.arc(p.x,p.y,i===q.k?9+Math.sin(T*5)*2:6,0,TAU);X.fill();}
  if(s.k==='songspots')for(const it of (q.items||[])){X.save();X.translate(it.x,it.y);const lit=it.got;if(lit){const gg=X.createRadialGradient(0,0,4,0,0,90);gg.addColorStop(0,'rgba(255,240,170,.8)');gg.addColorStop(1,'rgba(255,240,170,0)');X.fillStyle=gg;X.beginPath();X.arc(0,0,90,0,TAU);X.fill();}X.restore();drawTreasure(X,'songshell',it.x,it.y,lit?2.2:1.6);}
  if(s.k==='bubbles')for(const b of (q.items||[])){if(b.got)continue;const g=X.createRadialGradient(b.x-b.r*0.3,b.y-b.r*0.3,2,b.x,b.y,b.r);g.addColorStop(0,'rgba(255,255,255,0.6)');g.addColorStop(0.7,'rgba(200,235,255,0.18)');g.addColorStop(1,'rgba(255,200,240,0.5)');X.fillStyle=g;X.beginPath();X.arc(b.x,b.y,b.r,0,TAU);X.fill();X.strokeStyle='rgba(255,255,255,0.85)';X.lineWidth=2;X.stroke();}
  if(s.k==='race'&&q.hoops)q.hoops.forEach((h,i)=>{if(h.ok)return;const nx=i===q.k;X.save();X.translate(h.x,h.y);X.strokeStyle=nx?`rgba(255,240,170,${0.7+0.3*Math.sin(T*6)})`:'rgba(255,255,255,0.35)';X.lineWidth=nx?10:6;X.setLineDash([10,8]);X.lineDashOffset=-T*30;X.beginPath();X.ellipse(0,0,44,70,0,0,TAU);X.stroke();X.setLineDash([]);if(nx){X.fillStyle='rgba(255,255,255,.9)';X.font='800 28px "Baloo 2",sans-serif';X.textAlign='center';X.textBaseline='middle';X.fillText(String(i+1),0,0);}X.restore();});
@@ -1585,6 +1607,9 @@ function getTarget(){
   case 'collect':case 'songspots':case 'bubbles':{let best=null,bd=1e9;for(const it of q.items||[]){if(it.got)continue;const d=dist(it.x,it.y,wh.x,wh.y);if(d<bd){bd=d;best=it;}}return best?{x:best.x,y:best.y,icon:s.k==='songspots'?'♪':'✦'}:null;}
   case 'race':{const h=q.hoops&&q.hoops[q.k];return h?{x:h.x,y:h.y,icon:String(q.k+1)}:null;}
   case 'calm':case 'bump':{const n=npcs[s.npc];return n?{x:n.x,y:n.y,icon:s.k==='calm'?'♪':'💨'}:null;}
+  case 'net':{const t=npcs.tmp;return t?{x:t.x,y:t.y,icon:'💨'}:null;}
+  case 'rest':return q.spot?{x:q.spot.x,y:q.spot.y,icon:'✦'}:null;
+  case 'follow':{const n=npcs[s.npc];return n?{x:n.x,y:n.y,icon:'!'}:null;}
   case 'escort':{const f=npcs[s.f];if(f&&!f.follow)return{x:f.x,y:isSurf(s.f)?-20:f.y,icon:'!'};const d=npcs[s.dest];return d?{x:d.x,y:isSurf(s.dest)?-20:d.y,icon:'♥'}:null;}
  }
  return null;
@@ -1685,6 +1710,9 @@ function goalText(){
   case 'calm':return`${G} (${s.npc==='eel'?npcs.eel.calm:(q.k||0)}/${s.n})`;
   case 'bump':return`${G} (${q.k||0}/${s.n})`;
   case 'fetch':return G||UI.fetchG[lang];
+  case 'net':return`${G} (${q.k||0}/${s.n})`;
+  case 'rest':return`${G} (${Math.min(s.secs,Math.floor(q.t||0))}/${s.secs})`;
+  case 'follow':return`${G} (${q.k||0}/${q.pts?q.pts.length:s.n})`;
   case 'escort':return G||(npcs[s.f]&&npcs[s.f].follow?UI.homeG[lang]:UI.pickupG[lang]);
  }
  return G;
@@ -1894,7 +1922,7 @@ const T_S=[
  {k:'ride',secs:8,intro:[['narr',L('A Golf-áramlat olyan, mint egy folyó a tenger közepén: meleg, gyors, és messzire visz.','The Gulf Stream is like a river in the middle of the sea: warm, fast, and it carries you far.')]],goal:L('Úszd meg a csillogó áramlatot! Keresd a fehér csíkokat.','Ride the sparkling current! Look for the white streaks.')},
  {k:'meet',npc:'rozi',lines:[['rozi',L('Hihi! Láttál már repülő halat? Én vagyok Rozi, a repülőhal!','Hee hee! Have you ever seen a fish fly? I’m Rosie, the flying fish!')],['rozi',L('Ha egy éhes hal üldöz, kiugrom a vízből, kiterjesztem a szárnyamat, és elsuhanok!','When a hungry fish chases me, I jump out of the water, spread my wings and glide away!')],['rozi',L('Versenyezzünk! Ússz át a karikákon!','Let’s race! Swim through the rings!')]]},
  {k:'race',n:6,npc:'rozi'},
- {k:'say',lines:[['rozi',L('Ügyes vagy! Nem kell repülni ahhoz, hogy gyors legyél.','Well done! You don’t need to fly to be fast.')]],lessonWho:'rozi',lesson:L('Mindenkinek megvan a maga különleges ügyessége.','Everyone has their own special skill.')},
+ {k:'say',come:'rozi',lines:[['rozi',L('Ügyes vagy! Nem kell repülni ahhoz, hogy gyors legyél.','Well done! You don’t need to fly to be fast.')]],lessonWho:'rozi',lesson:L('Mindenkinek megvan a maga különleges ügyessége.','Everyone has their own special skill.')},
  {k:'meet',npc:'gaspar',lines:[['gaspar',L('Állj meg, kicsi! Ne gyere túl közel! Gáspár vagyok, a portugál gálya.','Stop, little one! Don’t come too close! I’m Gaspar, the Portuguese man o’ war.')],['gaspar',L('A csápjaim csípnek. Nem vagyok gonosz, csak így védem magam.','My tentacles sting. I’m not mean, it’s just how I protect myself.')],['gaspar',L('Tudtad? Nem is egyetlen állat vagyok, hanem sok kicsi együtt, mint egy csapat.','Did you know? I’m not one animal, but lots of little ones together, like a team.')]],lesson:L('Tiszteld a többieket, és tartsd meg a távolságot, ha kell.','Respect others, and keep your distance when you need to.')},
  {k:'meet',npc:'dodo',lines:[['dodo',L('Szia! Dodó vagyok, az aranymakréla. Én vagyok a leggyorsabb az áramlatban!','Hi! I’m Dodo the mahi-mahi. I’m the fastest one in the current!')],['dodo',L('Tudod, honnan tudjátok ti, teknősök az utat? Érzitek a Föld mágnesességét, mintha iránytű lenne bennetek!','Do you know how you turtles find the way? You can feel the Earth’s magnetism, as if you had a compass inside!')],['dodo',L('Próbáld ki! Nyomd meg a 🧭 gombot, és figyeld, mit érzel.','Try it! Press the 🧭 button and see what you feel.')]],unlock:'song'},
  {k:'sing',goal:L('Nyomd meg a 🧭 gombot!','Press the 🧭 button!')},
@@ -1913,7 +1941,7 @@ const T_S=[
  {k:'meet',npc:'lenke',lines:[['lenke',L('Jó helyen vagy, kicsi. Idelent nem ér el a vihar.','You’re in the right place, little one. The storm can’t reach you down here.')],['lenke',L('Lenke vagyok, a kérges teknős. A világ legnagyobb teknőse: nagyobb vagyok egy ágynál!','I’m Lenke, the leatherback. The biggest turtle in the world: I’m bigger than a bed!')],['lenke',L('Nekem nincs kemény páncélom, csak vastag, bőrszerű hátam. Így a hideg, mély vizekben is jól érzem magam.','I don’t have a hard shell, just a thick, leathery back. That’s how I stay comfy in cold, deep water.')]],lesson:L('Minden vihar elmúlik egyszer. Addig keress egy nyugodt helyet.','Every storm passes. Until then, find a calm place.')},
  {k:'meet',npc:'hugo',goal:L('A vihar elmúlt! Valaki napozik a felszínen…','The storm has passed! Someone is sunbathing at the surface…'),lines:[['hugo',L('Ááá, de jó ez a napsütés vihar után! Hugó vagyok, a holdhal.','Ahh, how nice the sunshine is after a storm! I’m Hugo, the ocean sunfish.')],['hugo',L('Én vagyok a világ legnehezebb csontos hala. És tudod, mi a kedvencem? A medúza!','I’m the heaviest bony fish in the world. And do you know my favourite food? Jellyfish!')],['hugo',L('Együnk együtt! A teknősök is szeretik a medúzát.','Let’s eat together! Turtles love jellyfish too.')]]},
  {k:'collect',item:'jellysnack',n:5,near:'hugo',goal:L('Egyél medúzát Hugóval!','Eat jellyfish with Hugo!')},
- {k:'say',lines:[['hugo',L('Hmm, finom volt! Tudod, nem kell gyorsnak lenni ahhoz, hogy boldog legyél. Én lassú vagyok, de mindig mosolygok.','Yum, delicious! You know, you don’t have to be fast to be happy. I’m slow, but I always smile.')]],lessonWho:'hugo',lesson:L('Nem kell gyorsnak lenni ahhoz, hogy boldog legyél.','You don’t have to be fast to be happy.')},
+ {k:'say',come:'hugo',lines:[['hugo',L('Hmm, finom volt! Tudod, nem kell gyorsnak lenni ahhoz, hogy boldog legyél. Én lassú vagyok, de mindig mosolygok.','Yum, delicious! You know, you don’t have to be fast to be happy. I’m slow, but I always smile.')]],lessonWho:'hugo',lesson:L('Nem kell gyorsnak lenni ahhoz, hogy boldog legyél.','You don’t have to be fast to be happy.')},
  {k:'meet',npc:'kata',lines:[['kata',L('Szia, kis teknős! Kata vagyok, a kékcápa. Ne félj, csak utazom.','Hi, little turtle! I’m Kate, the blue shark. Don’t be scared, I’m just travelling.')],['kata',L('Mi, kékcápák is körbeutazzuk az Atlanti-óceánt, pont úgy, mint ti, teknősök. Ugyanazon az úton járunk!','We blue sharks travel around the Atlantic too, just like you turtles. We follow the same road!')],['kata',L('Ki ér előbb a szigetekhez? Ússz át a karikákon!','Who reaches the islands first? Swim through the rings!')]]},
  {k:'race',n:7,npc:'kata'},
  {k:'chapter',card:'t5',stage:2},
@@ -1922,7 +1950,7 @@ const T_S=[
  {k:'escort',f:'calf',dest:'apo',flag:'calfHome',lines:[['calf',L('Apó! Itt vagyok!','Grandpa! I’m here!')],['apo',L('Köszönöm, kis teknős. Nálunk az egész család vigyáz minden kicsire.','Thank you, little turtle. In our family, everyone looks after every little one.')]],lessonWho:'apo',lesson:L('Egy jó családban mindenki vigyáz minden kicsire.','In a good family, everyone looks after every little one.')},
  {k:'meet',npc:'rita',lines:[['rita',L('Juhú! Rita vagyok, az ördögrája. Ne ijedj meg a nevemtől, nagyon kedves vagyok!','Woo-hoo! I’m Rita, the devil ray. Don’t worry about my name, I’m very friendly!')],['rita',L('Mi, ráják, néha kiugrunk a vízből, és nagyot csobbanunk. Senki sem tudja biztosan, miért. Szerintem azért, mert jó móka!','We rays sometimes leap out of the water and land with a big splash. Nobody knows for sure why. I think it’s because it’s fun!')],['rita',L('Ugorj te is! Ússz gyorsan a felszín felé, és ugorj ki háromszor!','You jump too! Swim fast toward the surface and leap out three times!')]]},
  {k:'leap',n:3,goal:L('Ugorj ki a vízből! Ússz gyorsan felfelé 💨','Leap out of the water! Swim fast upward 💨')},
- {k:'say',lines:[['rita',L('Hű, ez gyönyörű volt! Látod? Néha csak az öröm kedvéért is érdemes ugrani.','Wow, that was beautiful! See? Sometimes it’s worth jumping just for the joy of it.')]],lessonWho:'rita',lesson:L('Néha csak az öröm kedvéért is érdemes ugrani.','Sometimes it’s worth jumping just for the joy of it.')},
+ {k:'say',come:'rita',lines:[['rita',L('Hű, ez gyönyörű volt! Látod? Néha csak az öröm kedvéért is érdemes ugrani.','Wow, that was beautiful! See? Sometimes it’s worth jumping just for the joy of it.')]],lessonWho:'rita',lesson:L('Néha csak az öröm kedvéért is érdemes ugrani.','Sometimes it’s worth jumping just for the joy of it.')},
  {k:'eat',n:8},
  {k:'chapter',card:'t6',stage:3},
  {k:'say',lines:[['narr',L('Évek teltek el. Toti nagy, erős teknős lett. Egy nap különös érzés fogta el: a hazai part hívta.','Years went by. Toti grew into a big, strong turtle. One day a strange feeling came: home was calling.')],['narr',L('A Föld mágneses térképe, amit Toti a szívében hord, megmutatta az utat: dél felé, aztán nyugatra, a meleg áramlattal.','The Earth’s magnetic map that Toti carries inside showed the way: south, then west, with the warm current.')]]},
@@ -2157,6 +2185,81 @@ function drawSkyT(sy0){
   const fl=Math.max(0,Math.sin(T*0.9)*Math.sin(T*3.7)-0.93)*14;if(fl>0){X.fillStyle=`rgba(255,255,240,${Math.min(0.6,fl)*storm})`;X.fillRect(0,0,W,sy0);}}
 }
 
+/* ---------- Toti free mode: varied quests near the player ---------- */
+const TQ={ghost:['find','collect'],pelican:['find','collect','leap'],rozi:['race','follow','leap'],dodo:['race','follow','ride'],berci:['hide','collect','escort'],
+ hugo:['plastic','jelly'],lenke:['plastic','dive','follow'],kata:['race','ride','follow'],apo:['dive','find','collect'],rita:['leap','follow','race','escort'],
+ vili:['sail','ride'],papi:['rest','find','hide'],lali:['escort','net'],cili:['net','rest','plastic','find'],toti:['snack','net','plastic','find']};
+const TPOSS={shell:L('kedvenc kagylóm','favourite shell'),pearl:L('gyöngyöm','pearl'),star:L('tengeri csillagom','starfish'),gem:L('csillogó kövem','shiny stone')};
+const TACC={shell:L('kagylót','shells'),pearl:L('gyöngyöt','pearls'),gem:L('csillogó követ','shiny stones'),star:L('tengeri csillagot','starfish')};
+let fLastG=null,fLastT=[];
+function mkTmp(kind,sz,pal,x,y){CH.tmp.kind=kind;CH.tmp.s=sz;CH.tmp.pal=pal;npcs.tmp={id:'tmp',x,y,hx:x,hy:y,goHome:[x,y],t:0,face:1,ang:0,ph:0,len:0,s:sz,follow:false,hidden:false,vx:0,vy:0,kx:0,ky:0,puff:0};}
+function okType(t,id){const n=npcs[id],surf=isSurf(id);
+ if(t==='ride')return curAt(n.hx)>0.3;
+ if(t==='dive')return floorY(n.hx)>1150;
+ if(t==='hide'||t==='follow')return !surf;
+ return true;}
+function startFreeT(fg,ft){
+ const G0=Object.keys(TQ).filter(id=>npcs[id]&&npcActive(id));
+ const sc=id=>{const d=npcs[id].hx-wh.x;return Math.abs(d)+(d<-700?2500:0);};
+ const cand=G0.filter(id=>id!==fLastG).sort((a,b)=>sc(a)-sc(b)).slice(0,3);
+ const g=fg||pick(cand);fLastG=g;const gn=npcs[g];
+ let types=TQ[g].filter(t=>okType(t,g));const fresh=types.filter(t=>!fLastT.includes(t));if(fresh.length)types=fresh;
+ const t=ft||pick(types);fLastT.push(t);if(fLastT.length>3)fLastT.shift();
+ const rw={kind:pick(['shell','gem','pearl','star']),n:2},th=[g,pick(TTHANKS)];
+ const meet=(l,goal)=>({k:'meet',npc:g,goal:goal||L(`${NAMES[g].hu} hív téged! Kövesd a nyilat.`,`${NAMES[g].en} is calling you! Follow the arrow.`),lines:[[g,l]]});
+ let Q;
+ switch(t){
+  case 'find':{const it=pick(['shell','pearl','star','gem']),P=TPOSS[it];
+   Q=[meet(L(`Jaj! Elgurult a ${P.hu}! Itt lehet a közelben. Megkeresed a 🧭 érzékeddel?`,`Oh no! I lost my ${P.en}! It must be close by. Will you find it with your 🧭 sense?`)),{k:'find',item:it,near:g},{k:'talk',npc:g,lines:[th],reward:rw}];break;}
+  case 'collect':{const it={ghost:'shell',pelican:'shell',apo:'gem',berci:'pearl'}[g]||pick(['shell','star','pearl']),A=TACC[it];
+   Q=[meet(L(`Szétszórt öt ${A.hu} a hullám errefelé. Összeszeded nekem?`,`The waves scattered five ${A.en} around here. Will you gather them for me?`)),{k:'collect',item:it,n:5,near:g},{k:'talk',npc:g,lines:[th],reward:{kind:it,n:3}}];break;}
+  case 'plastic':
+   Q=[meet(L('Nézd, műanyag zacskók úsznak a vízben! A teknősök néha medúzának hiszik őket, pedig nagyon rossz megenni. Szedd össze a zacskókat, de a medúzákat hagyd!','Look, plastic bags are floating in the water! Turtles sometimes think they are jellyfish, but they are very bad to eat. Collect the bags, but leave the jellyfish!')),
+    {k:'collect',item:'plastic',n:4,decoy:1,near:g,goal:L('Szedd össze a zacskókat! A medúzákat hagyd.','Collect the bags! Leave the jellyfish.')},
+    {k:'talk',npc:g,lines:[[g,L('Köszönöm! Most tisztább és biztonságosabb a tenger mindenkinek.','Thank you! Now the sea is cleaner and safer for everyone.')]],reward:rw}];break;
+  case 'jelly':
+   Q=[meet(L('Éhes vagyok! Együnk medúzát együtt, itt vannak a közelben!','I’m hungry! Let’s eat jellyfish together, there are some close by!')),{k:'collect',item:'jellysnack',n:5,near:g,goal:L('Egyél medúzát Hugóval!','Eat jellyfish with Hugo!')},
+    {k:'say',come:g,lines:[[g,L('Hmm, finom volt! Köszönöm a társaságot!','Yum, that was tasty! Thanks for the company!')]],reward:rw}];break;
+  case 'snack':
+   Q=[meet(L('Kicsim, nőnöd kell! Egyél öt apró hínárrákot, itt vannak a közelben.','Little one, you need to grow! Eat five tiny seaweed shrimp, they are close by.')),{k:'collect',item:'snack',n:5,near:g,goal:L('Egyél apró hínárrákot!','Eat tiny seaweed shrimp!')},
+    {k:'talk',npc:g,lines:[[g,L('Ügyes vagy! Látom, máris nagyobb lettél.','Well done! I can see you’ve grown already.')]],reward:rw}];break;
+  case 'sail':
+   Q=[meet(L('A szél megint szétfújta a barátaimat! Összeszeded őket a felszínen?','The wind scattered my friends again! Will you gather them at the surface?')),{k:'collect',item:'velella',n:4,near:g,surface:1,goal:L('Gyűjtsd össze a kis vitorlásokat a felszínen!','Gather the little sailors at the surface!')},
+    {k:'talk',npc:g,lines:[th],reward:rw}];break;
+  case 'race':
+   Q=[meet(L('Versenyezzünk! Ússz át a karikákon, én szurkolok!','Let’s race! Swim through the rings, I’ll cheer for you!')),{k:'race',n:4+((Math.random()*2)|0),npc:g},
+    {k:'say',come:g,lines:[[g,L('Szuper voltál! Ez a tiéd!','You were super! This is for you!')]],reward:rw}];break;
+  case 'follow':
+   Q=[meet(L('Gyere utánam! Mutatok egy titkos helyet. Maradj a közelemben!','Follow me! I’ll show you a secret place. Stay close to me!')),{k:'follow',npc:g,n:4,goal:L(`Kövesd! Maradj ${NAMES[g].hu.split(',')[0]} közelében.`,`Follow ${NAMES[g].en.split(' the ')[0]}! Stay close.`)},
+    {k:'say',come:g,lines:[[g,L('Itt is vagyunk! Ez az én titkos helyem. Fogadd el ezt az ajándékot!','Here we are! This is my secret place. Please take this gift!')]],reward:rw}];break;
+  case 'leap':{const n=g==='pelican'?2:3;
+   Q=[meet(g==='pelican'?L('Ugorj ki a vízből kétszer, hogy fentről is lássalak!','Leap out of the water twice so I can see you from up here!'):L(`Ugorjunk! Ússz gyorsan felfelé, és ugorj ki a vízből ${n===3?'háromszor':'kétszer'}!`,`Let’s jump! Swim fast upward and leap out of the water ${n===3?'three times':'twice'}!`)),
+    {k:'leap',n,goal:L('Ugorj ki a vízből! Ússz gyorsan felfelé 💨','Leap out of the water! Swim fast upward 💨')},
+    {k:'say',come:g,lines:[[g,L('Hű, ez gyönyörű volt!','Wow, that was beautiful!')]],reward:rw}];break;}
+  case 'dive':{const d=Math.round(Math.min(1100,floorY(gn.hx)-220));
+   Q=[meet(L('Merülj le velem a mélybe! Ott lent csend van és nyugalom.','Dive deep with me! Down there it’s quiet and calm.')),{k:'dive',depth:d,goal:L('Merülj le mélyre! ⬇','Dive deep! ⬇')},
+    {k:'say',come:g,lines:[[g,L('Látod? Idelent minden olyan nyugodt. Ezt neked hoztam.','See? Everything is so calm down here. I brought this for you.')]],reward:rw}];break;}
+  case 'ride':
+   Q=[meet(L('Lovagoljuk meg az áramlatot! Keresd a fehér csíkokat, és hagyd, hogy vigyen!','Let’s ride the current! Find the white streaks and let it carry you!')),{k:'ride',secs:6,goal:L('Úszd meg az áramlatot!','Ride the current!')},
+    {k:'say',come:g,lines:[[g,L('Ugye milyen jó volt? Mint egy vízi csúszda!','Wasn’t that fun? Like a water slide!')]],reward:rw}];break;
+  case 'hide':
+   Q=[meet(L('Bújócskázzunk! Csukd be a szemed, és számolj tízig… Most keress meg!','Let’s play hide and seek! Close your eyes and count to ten… Now find me!')),
+    {k:'findnpc',npc:g,goal:L('Hová bújt? Használd a 🧭 érzéket a jelölt helyen!','Where did they hide? Use 🧭 at the marked spot!'),lines:[[g,L('Megtaláltál! Nagyon ügyes vagy!','You found me! You’re very clever!')]],reward:rw}];break;
+  case 'rest':
+   Q=[meet(L('Ez itt a tisztítóállomás! A kis halak megtisztítják a páncélodat. Pihenj meg nyugodtan a fénylő körben!','This is the cleaning station! The little fish will clean your shell. Rest quietly in the glowing circle!')),
+    {k:'rest',secs:4,near:g,goal:L('Maradj nyugton a fénylő körben!','Stay still in the glowing circle!')},
+    {k:'talk',npc:g,lines:[[g,L('Na, ugye milyen tiszta és fényes lett a páncélod?','There, see how clean and shiny your shell is?')]],reward:rw}];break;
+  case 'net':{const e={lali:['manatee',0.6],cili:['turtle',0.55,'hatch'],toti:['turtle',0.55,'hatch']}[g]||['turtle',0.55,'hatch'];const [x,y]=rndWater(gn.hx,Math.max(450,gn.hy),300,550);mkTmp(e[0],e[1],e[2],x,y);
+   Q=[meet(L('Segítség! Egy kicsi belegabalyodott egy régi halászhálóba! Evezz neki erősen a 💨 gombbal, háromszor!','Help! A little one is tangled in an old fishing net! Power-paddle into it with 💨, three times!')),
+    {k:'net',n:3,goal:L('Szabadítsd ki! Evezz a hálónak erősen 💨','Free it! Power-paddle into the net 💨')},
+    {k:'say',come:g,lines:[['tmp',L('Szabad vagyok! Köszönöm!','I’m free! Thank you!')],[g,L('Köszönöm! A régi hálók nagyon veszélyesek a tengerben.','Thank you! Old nets are very dangerous in the sea.')]],reward:rw}];break;}
+  default:{const e={lali:['manatee',0.6],cili:['turtle',0.55,'hatch'],berci:['frogfish',0.7],rita:['manta',0.6]}[g]||['turtle',0.55,'hatch'];const [x,y]=rndWater(gn.hx,Math.max(450,gn.hy),450,750);mkTmp(e[0],e[1],e[2],x,y);
+   Q=[meet(L('Jaj, a kicsim elúszott, és nem talál haza! Hazavezetnéd?','Oh dear, my little one swam off and can’t find the way home! Will you lead it back?'),L('Valaki aggódik! Kövesd a nyilat.','Someone is worried! Follow the arrow.')),
+    {k:'escort',f:'tmp',dest:g,lines:[['tmp',L('Hurrá, itthon vagyok!','Hooray, I’m home!')],th],reward:rw}];}
+ }
+ FQ=Q;fqi=0;startStep();
+}
+
 /* ================= save / start ================= */
 function saveKey(){return world==='turtle'?'toti-save-v1':'lumi-save-v2';}
 function save(){try{localStorage.setItem(saveKey(),JSON.stringify({step:stepIdx,gen,heroName,stage,chFood,skills,lessons,treasures,magic,got:[...got],flags,freeCount,free:!!FQ||(S[stepIdx]&&S[stepIdx].k==='free'),x:Math.round(wh.x),y:Math.round(Math.max(100,wh.y))}));}catch(e){}}
@@ -2193,7 +2296,7 @@ wh.x=0;wh.y=600;cam.x=0;cam.y=600;
 let last=performance.now();
 function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;try{update(dt);render();if(mode==='title'&&!worldChosen)drawPickers();}catch(err){console.error(err);}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
-window.__lumi={script:VLINES,pickWorld,eatN(n){for(let i=0;i<n;i++)eat({x:wh.x,y:wh.y,s:0});},gotoCur(){const c=cur();if(c&&c.region){const r=REGIONS[RID[c.region]];wh.x=r.cx;wh.y=500;cam.x=wh.x;cam.y=500;}},get st(){return{mode,world,stepIdx,gen,stage,wh,npcs,q,flags,cam,FQ,curReg};},get S(){return S;},jump(i){stepIdx=i-1;q={};next();},tp(x,y){wh.x=x;wh.y=y;cam.x=x;cam.y=y;},free(){stepIdx=S.length-1;startFree();},names:chooseName};
+window.__lumi={script:VLINES,pickWorld,freeT:(g,t)=>{FQ=null;delete npcs.tmp;q={};startFreeT(g,t);},eatN(n){for(let i=0;i<n;i++)eat({x:wh.x,y:wh.y,s:0});},gotoCur(){const c=cur();if(c&&c.region){const r=REGIONS[RID[c.region]];wh.x=r.cx;wh.y=500;cam.x=wh.x;cam.y=500;}},get st(){return{mode,world,stepIdx,gen,stage,wh,npcs,q,flags,cam,FQ,curReg};},get S(){return S;},jump(i){stepIdx=i-1;q={};next();},tp(x,y){wh.x=x;wh.y=y;cam.x=x;cam.y=y;},free(){stepIdx=S.length-1;startFree();},names:chooseName};
 }
 </script>
 </body>
